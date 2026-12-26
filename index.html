@@ -1,0 +1,3578 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Hilton Tashkent City — 3D Bino va Xonalar</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111822'/%3E%3Crect x='6' y='6' width='52' height='52' rx='10' fill='none' stroke='%23d2ae6d' stroke-width='3'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='Georgia,serif' font-size='34' font-weight='700' fill='%23d2ae6d'%3EH%3C/text%3E%3C/svg%3E" />
+<meta name="description" content="Hilton Tashkent City mehmonxonasining interaktiv 3D modeli, qavatlar kesimi va to‘liq jihozlangan lyuks xonalari bilan onlayn tanishing va band qiling." />
+<style>
+:root {
+  --bg: #0e1319;
+  --panel: rgba(16, 22, 30, 0.78);
+  --panel-strong: rgba(14, 19, 27, 0.92);
+  --panel-border: rgba(235, 223, 198, 0.16);
+  --text: #f5f0e6;
+  --text-muted: rgba(245, 240, 230, 0.68);
+  --text-dim: rgba(245, 240, 230, 0.48);
+  --gold: #d2ae6d;
+  --gold-soft: rgba(210, 174, 109, 0.18);
+  --gold-strong: #e3c485;
+  --accent-text: #14120c;
+  --success: #58b88a;
+  --shadow: 0 18px 48px rgba(0, 0, 0, 0.42);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-serif: Georgia, 'Times New Roman', Cambria, serif;
+}
+
+body.theme-day {
+  --bg: #dbe6f0;
+  --panel: rgba(248, 246, 241, 0.80);
+  --panel-strong: rgba(250, 248, 244, 0.95);
+  --panel-border: rgba(28, 36, 48, 0.14);
+  --text: #19212b;
+  --text-muted: rgba(25, 33, 43, 0.72);
+  --text-dim: rgba(25, 33, 43, 0.50);
+  --gold: #a57d34;
+  --gold-soft: rgba(165, 125, 52, 0.14);
+  --gold-strong: #8d6826;
+  --accent-text: #faf6ee;
+  --shadow: 0 16px 40px rgba(24, 34, 48, 0.16);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+#gl-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+#gl-canvas:active { cursor: grabbing; }
+
+.glass {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: var(--shadow);
+}
+
+/* Header */
+.topbar {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  right: 16px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.brand-card {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border-radius: 14px;
+}
+
+.brand-emblem {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: -0.02em;
+  flex-shrink: 0;
+}
+
+.brand-text h1 {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+.brand-text p {
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+.top-actions {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.segmented {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px;
+  border-radius: 12px;
+  gap: 2px;
+}
+
+.seg-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 7px 12px;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.seg-btn:hover { color: var(--text); background: var(--gold-soft); }
+.seg-btn.active {
+  background: var(--gold);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.icon-btn {
+  appearance: none;
+  border: 1px solid var(--panel-border);
+  background: var(--panel);
+  color: var(--text);
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition: all 0.2s ease;
+}
+.icon-btn:hover { border-color: var(--gold); color: var(--gold); }
+.icon-btn svg { width: 17px; height: 17px; }
+
+/* Left sidebar: Room catalog */
+.sidebar {
+  position: fixed;
+  top: 84px;
+  left: 16px;
+  bottom: 84px;
+  width: 314px;
+  z-index: 18;
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+}
+.sidebar.collapsed {
+  transform: translateX(calc(-100% - 24px));
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sidebar-head {
+  padding: 14px 16px 12px;
+  border-bottom: 1px solid var(--panel-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sidebar-head h2 {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.sidebar-head span {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.filter-row {
+  padding: 9px 12px;
+  display: flex;
+  gap: 5px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--panel-border);
+  scrollbar-width: none;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 2;
+  background: var(--panel);
+}
+.filter-row::-webkit-scrollbar { display: none; }
+
+.chip {
+  appearance: none;
+  border: 1px solid var(--panel-border);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 5px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.18s ease;
+}
+.chip:hover { color: var(--text); border-color: var(--gold); }
+.chip.active {
+  background: var(--gold-soft);
+  border-color: var(--gold);
+  color: var(--gold-strong);
+}
+
+.room-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--panel-border) transparent;
+}
+
+.room-item {
+  width: 100%;
+  text-align: left;
+  appearance: none;
+  border: 1px solid var(--panel-border);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--text);
+  border-radius: 11px;
+  padding: 9px 11px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 10px;
+  align-items: start;
+}
+body.theme-day .room-item { background: rgba(255, 255, 255, 0.45); }
+.room-item:hover {
+  border-color: var(--gold);
+  transform: translateY(-1px);
+  background: var(--gold-soft);
+}
+.room-item.active {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+
+.room-title {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.room-price {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gold-strong);
+  white-space: nowrap;
+}
+.room-meta {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* Right floor rail (in Tower & Floor views) */
+.floor-rail {
+  position: fixed;
+  top: 50%;
+  right: 16px;
+  transform: translateY(-50%);
+  z-index: 18;
+  border-radius: 14px;
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.floor-rail.hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(24px, -50%);
+}
+.floor-rail-label {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.floor-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-height: 360px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 2px;
+}
+.floor-list::-webkit-scrollbar { display: none; }
+
+.floor-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  width: 40px;
+  height: 24px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: grid;
+  place-items: center;
+}
+.floor-btn:hover { color: var(--text); background: var(--gold-soft); }
+.floor-btn.active {
+  background: var(--gold);
+  color: var(--accent-text);
+}
+.floor-btn.special {
+  color: var(--gold-strong);
+}
+
+/* Right detail card (Room Interior or Selected Floor) */
+.detail-panel {
+  position: fixed;
+  top: 80px;
+  right: 16px;
+  width: 312px;
+  max-height: calc(100vh - 154px);
+  overflow-y: auto;
+  z-index: 19;
+  border-radius: var(--radius);
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease, right 0.25s ease;
+  scrollbar-width: thin;
+}
+.detail-panel.with-rail { right: 78px; }
+.detail-panel.hidden {
+  transform: translateX(calc(100% + 24px));
+  opacity: 0;
+  pointer-events: none;
+}
+
+.detail-kicker {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold-strong);
+  font-weight: 600;
+}
+.detail-title {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  line-height: 1.2;
+  font-weight: 600;
+  margin-top: 2px;
+}
+.detail-desc {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.stat-box {
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--panel-border);
+  background: rgba(255, 255, 255, 0.03);
+}
+.stat-label { font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.05em; }
+.stat-val { font-size: 13px; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+.amenity-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.amenity-tag {
+  font-size: 11px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--panel-border);
+  color: var(--text-muted);
+}
+
+.room-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.toggle-btn {
+  appearance: none;
+  border: 1px solid var(--panel-border);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 8px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.18s ease;
+}
+.toggle-btn:hover { border-color: var(--gold); }
+.toggle-btn.on {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+  color: var(--gold-strong);
+}
+
+.cam-presets {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+.cam-btn {
+  appearance: none;
+  border: 1px solid var(--panel-border);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 6px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.cam-btn:hover { color: var(--text); border-color: var(--gold); }
+.cam-btn.active { background: var(--gold-soft); color: var(--gold-strong); border-color: var(--gold); }
+
+.price-bar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-top: 8px;
+  border-top: 1px solid var(--panel-border);
+}
+.price-main { font-size: 20px; font-weight: 700; color: var(--gold-strong); font-variant-numeric: tabular-nums; }
+.price-sub { font-size: 11px; color: var(--text-muted); }
+
+.btn-primary {
+  appearance: none;
+  width: 100%;
+  border: none;
+  border-radius: 11px;
+  background: var(--gold);
+  color: var(--accent-text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 11px 16px;
+  cursor: pointer;
+  letter-spacing: 0.02em;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+.btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.btn-primary:active { transform: translateY(0); }
+
+.btn-ghost {
+  appearance: none;
+  width: 100%;
+  border: 1px solid var(--panel-border);
+  border-radius: 11px;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 9px 14px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.btn-ghost:hover { border-color: var(--gold); color: var(--gold-strong); }
+
+/* Bottom dock */
+.bottom-dock {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 24px);
+}
+
+.dock-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.dock-bar::-webkit-scrollbar { display: none; }
+
+.dock-divider {
+  width: 1px;
+  height: 20px;
+  background: var(--panel-border);
+  margin: 0 3px;
+  flex-shrink: 0;
+}
+
+.hint-toast {
+  position: fixed;
+  bottom: 74px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 15;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  padding: 6px 12px;
+  border-radius: 999px;
+  pointer-events: none;
+  white-space: nowrap;
+  max-width: calc(100vw - 32px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 3D hover tooltip */
+.hover-tip {
+  position: fixed;
+  z-index: 30;
+  pointer-events: none;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 12px;
+  opacity: 0;
+  transform: translate(-50%, calc(-100% - 14px));
+  transition: opacity 0.12s ease;
+  white-space: nowrap;
+}
+.hover-tip.visible { opacity: 1; }
+.hover-tip strong { color: var(--gold-strong); display: block; font-size: 12.5px; }
+.hover-tip span { color: var(--text-muted); font-size: 11px; }
+
+/* Modal (Booking) */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(6, 9, 14, 0.65);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+.modal-backdrop.open { opacity: 1; pointer-events: auto; }
+
+.modal-card {
+  width: 100%;
+  max-width: 460px;
+  border-radius: 18px;
+  padding: 22px;
+  background: var(--panel-strong);
+  border: 1px solid var(--panel-border);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+}
+.modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 12px;
+}
+.modal-head h3 { font-family: var(--font-serif); font-size: 20px; font-weight: 600; }
+
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field.full { grid-column: 1 / -1; }
+.field label { font-size: 11px; color: var(--text-muted); font-weight: 500; }
+.field input, .field select {
+  appearance: none;
+  border: 1px solid var(--panel-border);
+  background: rgba(128, 128, 128, 0.08);
+  color: var(--text);
+  border-radius: 9px;
+  padding: 9px 10px;
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+}
+.field input:focus, .field select:focus { border-color: var(--gold); }
+
+.check-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.check-row input { accent-color: var(--gold); width: 16px; height: 16px; }
+
+.summary-box {
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--gold-soft);
+  border: 1px solid var(--gold);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.summary-row { display: flex; justify-content: space-between; font-size: 12.5px; }
+.summary-row.total { font-size: 16px; font-weight: 700; color: var(--gold-strong); padding-top: 6px; border-top: 1px solid var(--panel-border); margin-top: 4px; }
+
+.confirm-badge {
+  width: 48px; height: 48px; border-radius: 50%;
+  background: rgba(88, 184, 138, 0.16);
+  border: 1px solid var(--success);
+  color: var(--success);
+  display: grid; place-items: center; font-size: 22px; margin: 4px auto;
+}
+
+.back-pill {
+  position: fixed;
+  bottom: 74px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 19;
+  padding: 7px 14px;
+  border-radius: 999px;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  color: var(--text);
+}
+.back-pill.visible { display: inline-flex; }
+.back-pill:hover { border-color: var(--gold); color: var(--gold-strong); }
+
+/* Mobile layout */
+@media (max-width: 860px) {
+  .topbar { flex-wrap: nowrap; align-items: center; gap: 8px; }
+  .top-actions { flex-wrap: nowrap; gap: 6px; flex-shrink: 0; }
+  .sidebar {
+    top: auto;
+    bottom: 70px;
+    left: 10px;
+    right: 10px;
+    width: auto;
+    max-height: 46vh;
+    transform: translateY(0);
+  }
+  .sidebar.collapsed { transform: translateY(calc(100% + 90px)); }
+  .detail-panel, .detail-panel.with-rail {
+    top: auto;
+    bottom: 70px;
+    left: 10px;
+    right: 10px;
+    width: auto;
+    max-height: 44vh;
+  }
+  .detail-panel.hidden { transform: translateY(calc(100% + 90px)); }
+  .floor-rail {
+    top: 66px;
+    right: 10px;
+    transform: none;
+    padding: 5px 4px;
+    gap: 3px;
+  }
+  .floor-rail.hidden { transform: translateX(24px); }
+  .floor-list { max-height: 230px; gap: 2px; }
+  .floor-btn { width: 32px; height: 20px; font-size: 10px; }
+  .brand-text p { display: none; }
+  .brand-card { padding: 7px 10px; gap: 8px; min-width: 0; }
+  .brand-emblem { width: 28px; height: 28px; font-size: 15px; }
+  .brand-text h1 { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .seg-btn { padding: 6px 8px; font-size: 11px; }
+  .icon-btn { width: 32px; height: 32px; }
+  .hint-toast { display: none; }
+  .back-pill { bottom: 64px; font-size: 11px; padding: 6px 12px; }
+}
+
+@media (max-width: 520px) {
+  .topbar { top: 10px; left: 10px; right: 10px; gap: 6px; }
+  .top-actions .segmented { padding: 3px; }
+  .seg-label-hide-sm { display: none; }
+  .brand-text h1 { font-size: 12px; letter-spacing: 0.02em; }
+  .bottom-dock { bottom: 10px; }
+  .form-grid { grid-template-columns: 1fr; }
+}
+
+/* Fallback message */
+.webgl-error {
+  position: fixed; inset: 0; display: none; place-items: center; padding: 24px; text-align: center; background: var(--bg); z-index: 99;
+}
+</style>
+</head>
+<body class="theme-sunset">
+
+<canvas id="gl-canvas" aria-label="Hilton Tashkent City interaktiv 3D sahnasi"></canvas>
+
+<div id="webgl-error" class="webgl-error">
+  <div class="glass" style="padding:28px;border-radius:16px;max-width:420px">
+    <h2 style="font-family:var(--font-serif);margin-bottom:8px">3D WebGL ishga tushmadi</h2>
+    <p style="color:var(--text-muted);font-size:13px">Brauzeringizda WebGL qo‘llab-quvvatlanishini tekshiring yoki zamonaviy brauzerda qayta oching.</p>
+  </div>
+</div>
+
+<!-- Top Navigation -->
+<header class="topbar">
+  <div class="brand-card glass">
+    <div class="brand-emblem" aria-hidden="true">H</div>
+    <div class="brand-text">
+      <h1>Hilton Tashkent City</h1>
+      <p>3D Bino va Interaktiv Xonalar</p>
+    </div>
+  </div>
+
+  <div class="top-actions">
+    <button id="btn-toggle-sidebar" class="icon-btn" title="Xonalar ro‘yxati" aria-label="Xonalar ro‘yxatini ochish">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+    </button>
+    <div class="segmented glass" role="group" aria-label="Kun vaqti">
+      <button id="tod-day" class="seg-btn" data-tod="day" title="Kunduzgi rejim">
+        <span>☀</span><span class="seg-label-hide-sm">Kun</span>
+      </button>
+      <button id="tod-sunset" class="seg-btn active" data-tod="sunset" title="Quyosh botishi">
+        <span>◐</span><span class="seg-label-hide-sm">Shom</span>
+      </button>
+      <button id="tod-night" class="seg-btn" data-tod="night" title="Tungi rejim">
+        <span>☾</span><span class="seg-label-hide-sm">Tun</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Return to Tower Pill -->
+<button id="btn-back-tower" class="back-pill glass" aria-label="Butun binoga qaytish">
+  <span>←</span>
+  <span id="back-pill-text">Butun binoga qaytish</span>
+</button>
+
+<!-- Left Sidebar: Rooms Catalog -->
+<aside id="sidebar" class="sidebar glass" aria-label="Xonalar va zonalar katalogi">
+  <div class="sidebar-head">
+    <div>
+      <h2>Xonalar va zonalar</h2>
+      <span id="catalog-count">8 ta 3D maket mavjud</span>
+    </div>
+    <button id="btn-close-sidebar" class="icon-btn" style="width:28px;height:28px" aria-label="Yopish">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="filter-row" role="tablist" aria-label="Xona turlari">
+    <button class="chip active" data-filter="all">Barchasi</button>
+    <button class="chip" data-filter="guest">Mehmonxona</button>
+    <button class="chip" data-filter="suite">Lyuks</button>
+    <button class="chip" data-filter="public">Ommaviy</button>
+  </div>
+  <div id="room-list" class="room-list"></div>
+</aside>
+
+<!-- Right Floor Selector Rail -->
+<nav id="floor-rail" class="floor-rail glass" aria-label="Qavat tanlash">
+  <div class="floor-rail-label">Qavat</div>
+  <div id="floor-list" class="floor-list"></div>
+</nav>
+
+<!-- Right Detail Panel (Active Room or Floor) -->
+<section id="detail-panel" class="detail-panel glass hidden" aria-live="polite"></section>
+
+<!-- Hover Tooltip -->
+<div id="hover-tip" class="hover-tip glass"></div>
+
+<!-- Helpful Hint -->
+<div id="hint-toast" class="hint-toast glass">Sichqoncha bilan aylantiring · G‘ildirak bilan yaqinlashtiring · Qavat yoki xonaga bosing</div>
+
+<!-- Bottom View Mode Dock -->
+<footer class="bottom-dock">
+  <div class="dock-bar glass" role="group" aria-label="Ko‘rinish rejimlari">
+    <button id="mode-tower" class="seg-btn active" data-mode="tower">Bino</button>
+    <button id="mode-exploded" class="seg-btn" data-mode="exploded">Qavatlar</button>
+    <button id="mode-floor" class="seg-btn" data-mode="floor">Kesim</button>
+    <button id="mode-room" class="seg-btn" data-mode="room">Xona 3D</button>
+    <div class="dock-divider"></div>
+    <button id="btn-autorotate" class="seg-btn active" title="Avto-aylanish">⟳</button>
+    <button id="btn-reset-cam" class="seg-btn" title="Kamerani tiklash">⌖</button>
+  </div>
+</footer>
+
+<!-- Booking Modal -->
+<div id="booking-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="booking-title">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <div class="detail-kicker">Tezkor band qilish</div>
+        <h3 id="booking-title">Xonani band qilish</h3>
+      </div>
+      <button id="btn-close-modal" class="icon-btn" style="width:32px;height:32px" aria-label="Yopish">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div id="booking-body"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+/* ==========================================================================
+   1. ROOM & FLOOR DATA (Hilton Tashkent City — Uzbek)
+   ========================================================================== */
+const USD_TO_UZS = 12850;
+const formatUZS = usd => Math.round(usd * USD_TO_UZS).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' so‘m';
+
+const ROOM_TYPES = [
+  {
+    id: 'king',
+    name: 'King Guest Room',
+    uzName: 'Standart King Xona',
+    category: 'guest',
+    area: 38,
+    guests: 2,
+    bed: '1 ta King krovat',
+    floors: '3–10-qavatlar',
+    sampleFloor: 6,
+    price: 195,
+    bookable: true,
+    view: 'Shahar manzarasi',
+    description: 'Zamonaviy nafis dizayn, poldan shiftgacha panoramali oynalar, ergonomik ish stoli va marmar dush xonasi bilan qulay mehmonxona xonasi.',
+    amenities: ['King krovat', 'Panoramali oyna', 'Ish stoli', '55" Smart TV', 'Mini-bar', 'Yomg‘irli dush', 'Yuqori tezlikli Wi-Fi'],
+    dim: { w: 7.4, d: 6.2, h: 3.3 }
+  },
+  {
+    id: 'twin',
+    name: 'Twin Guest Room',
+    uzName: 'Ikki Kishilik Twin Xona',
+    category: 'guest',
+    area: 38,
+    guests: 2,
+    bed: '2 ta alohida krovat',
+    floors: '3–10-qavatlar',
+    sampleFloor: 5,
+    price: 185,
+    bookable: true,
+    view: 'Park va shahar manzarasi',
+    description: 'Ikkita qulay alohida krovat, yumshoq kreslo, yorug‘ ish hududi va zamonaviy shisha dushli hammom — hamkasblar yoki oilalar uchun ideal.',
+    amenities: ['2 ta Twin krovat', 'Keng garderob', 'Choy-kofe stansiyasi', 'Smart TV', 'Seyf', 'Oynali dush', 'Iqlim nazorati'],
+    dim: { w: 7.4, d: 6.2, h: 3.3 }
+  },
+  {
+    id: 'executive',
+    name: 'Executive City View',
+    uzName: 'Executive Shahar Manzarali',
+    category: 'guest',
+    area: 44,
+    guests: 2,
+    bed: '1 ta King krovat',
+    floors: '11–14-qavatlar',
+    sampleFloor: 12,
+    price: 265,
+    bookable: true,
+    view: 'Yuqori qavat shahar manzarasi',
+    description: 'Yuqori qavatda joylashgan Executive xonada keng dam olish zonasi, espresso apparati, vanna va Executive Lounge kirish imtiyozi mavjud.',
+    amenities: ['Executive Lounge', 'Katta vanna', 'Espresso mashina', 'Chayz-lonj', 'Ikki qavatli oyna', 'Nonushta kiritilgan', 'Tezkor check-in'],
+    dim: { w: 8.2, d: 6.6, h: 3.4 }
+  },
+  {
+    id: 'suite_one',
+    name: 'One Bedroom Suite',
+    uzName: 'Bir Xonali Lyuks',
+    category: 'suite',
+    area: 72,
+    guests: 3,
+    bed: '1 ta King + divan',
+    floors: '15–18-qavatlar',
+    sampleFloor: 16,
+    price: 420,
+    bookable: true,
+    view: 'Tashkent City bog‘i manzarasi',
+    description: 'Alohida mehmonxona zali, ovqatlanish stoli, yumshoq L-shakldagi divan va mustaqil yotoqxonaga ega keng lyuks raqam.',
+    amenities: ['Alohida salon', 'Ovqatlanish stoli', 'Alohida vanna', 'Marmar hammom', 'Bar burchagi', 'Executive Lounge', '2 ta Smart TV'],
+    dim: { w: 10.6, d: 7.2, h: 3.5 }
+  },
+  {
+    id: 'corner_suite',
+    name: 'Corner Panoramic Suite',
+    uzName: 'Burchak Panoramali Lyuks',
+    category: 'suite',
+    area: 86,
+    guests: 3,
+    bed: '1 ta King krovat',
+    floors: '14–18-qavatlar',
+    sampleFloor: 17,
+    price: 540,
+    bookable: true,
+    view: '270° panoramali manzara',
+    description: 'Binoning burchagida joylashgan ikki tomonlama shisha devorli eksklyuziv lyuks — deraza yonidagi vanna va unutilmas Toshkent manzarasi.',
+    amenities: ['270° oyna devor', 'Deraza yonidagi vanna', 'Dizayner kreslo', 'Yoritiladigan garderob', 'Shampan burchagi', 'Executive Lounge', 'VIP kutib olish'],
+    dim: { w: 10.4, d: 8.0, h: 3.6 }
+  },
+  {
+    id: 'presidential',
+    name: 'Presidential Suite',
+    uzName: 'Prezident Lyuksi',
+    category: 'suite',
+    area: 195,
+    guests: 4,
+    bed: '1 ta Master King',
+    floors: '19-qavat (to‘liq qavat)',
+    sampleFloor: 19,
+    price: 1850,
+    bookable: true,
+    view: '360° Tashkent City panoramasi',
+    description: 'Butun 19-qavatni egallagan hashamatli rezidensiya: tantanali salon, 8 kishilik ovqatlanish zali, kabinet, royal piano, jakuzili spa va shaxsiy terassa.',
+    amenities: ['Shaxsiy terassa', '8 kishilik dining', 'Grand piano', 'Jakuzili spa', 'Shaxsiy kabinet', 'Shaxsiy bar', 'Butler xizmati'],
+    dim: { w: 13.8, d: 9.0, h: 3.9 }
+  },
+  {
+    id: 'skybar',
+    name: 'Sky Bar & Pool',
+    uzName: 'Sky Bar va Infiniti Hovuz',
+    category: 'public',
+    area: 480,
+    guests: 80,
+    bed: 'Ochiq terassa',
+    floors: '21-qavat (Tom)',
+    sampleFloor: 21,
+    price: 0,
+    bookable: false,
+    view: '360° shahar panoramasi',
+    description: 'Binoning eng yuqori qavatidagi panoramali ochiq hovuz, kokteyl bar, quyosh shezlonglari va kechki jonli atmosfera bilan bezatilgan tom maydoni.',
+    amenities: ['Infiniti hovuz', 'Panoramali bar', 'Shezlonglar', 'Kechki yoritish', 'DJ zona', 'Isitiladigan suv'],
+    dim: { w: 14.0, d: 9.4, h: 4.0 }
+  },
+  {
+    id: 'lobby',
+    name: 'Grand Atrium Lobby',
+    uzName: 'Bosh Atrium va Resepshen',
+    category: 'public',
+    area: 620,
+    guests: 150,
+    bed: 'Kirish zali',
+    floors: '1-qavat (Asosiy kirish)',
+    sampleFloor: 1,
+    price: 0,
+    bookable: false,
+    view: 'Ichki atrium va bog‘',
+    description: 'Oltin halqali ulkan qandil, Calacatta marmar pollar, egri yog‘och resepshen peshtaxtasi, shisha liftlar va qulay kutish salonlari.',
+    amenities: ['24/7 Resepshen', 'Oltin qandil', 'Shisha liftlar', 'Lobby Lounge', 'Konsyerj', 'Marmar atrium'],
+    dim: { w: 14.0, d: 9.6, h: 4.8 }
+  }
+];
+
+const ROOM_MAP = Object.fromEntries(ROOM_TYPES.map(r => [r.id, r]));
+
+function getFloorInfo(f) {
+  if (f === 1) return { floor: 1, label: 'Bosh Lobby va Atrium', roomTypes: ['lobby'] };
+  if (f === 2) return { floor: 2, label: 'Konferensiya va Restoran', roomTypes: ['lobby'] };
+  if (f >= 3 && f <= 10) return { floor: f, label: 'Standart mehmonxona qavati', roomTypes: ['king', 'twin'] };
+  if (f >= 11 && f <= 14) return { floor: f, label: 'Executive qavat', roomTypes: ['executive', 'corner_suite'] };
+  if (f >= 15 && f <= 18) return { floor: f, label: 'Lyuks qavat', roomTypes: ['suite_one', 'corner_suite'] };
+  if (f === 19) return { floor: 19, label: 'Prezident Lyuksi qavati', roomTypes: ['presidential'] };
+  if (f === 20) return { floor: 20, label: 'Texnik va Spa qavati', roomTypes: ['executive'] };
+  return { floor: 21, label: 'Sky Bar & Infiniti Hovuz', roomTypes: ['skybar'] };
+}
+
+const TOTAL_FLOORS = 21;
+
+/* ==========================================================================
+   2. VECTOR & MATRIX MATH (Right-handed WebGL)
+   ========================================================================== */
+const mat4 = {
+  create: () => new Float32Array(16),
+  identity: (out = new Float32Array(16)) => {
+    out.fill(0); out[0] = out[5] = out[10] = out[15] = 1; return out;
+  },
+  multiply: (a, b, out = new Float32Array(16)) => {
+    for (let i = 0; i < 4; i++) {
+      const b0 = b[i*4], b1 = b[i*4+1], b2 = b[i*4+2], b3 = b[i*4+3];
+      out[i*4]   = a[0]*b0 + a[4]*b1 + a[8]*b2  + a[12]*b3;
+      out[i*4+1] = a[1]*b0 + a[5]*b1 + a[9]*b2  + a[13]*b3;
+      out[i*4+2] = a[2]*b0 + a[6]*b1 + a[10]*b2 + a[14]*b3;
+      out[i*4+3] = a[3]*b0 + a[7]*b1 + a[11]*b2 + a[15]*b3;
+    }
+    return out;
+  },
+  perspective: (fovy, aspect, near, far, out = new Float32Array(16)) => {
+    const f = 1 / Math.tan(fovy / 2);
+    const nf = 1 / (near - far);
+    out.fill(0);
+    out[0] = f / aspect; out[5] = f;
+    out[10] = (far + near) * nf; out[11] = -1;
+    out[14] = (2 * far * near) * nf;
+    return out;
+  },
+  lookAt: (eye, target, up, out = new Float32Array(16)) => {
+    let zx = eye[0] - target[0], zy = eye[1] - target[1], zz = eye[2] - target[2];
+    let len = Math.hypot(zx, zy, zz) || 1; zx /= len; zy /= len; zz /= len;
+    let xx = up[1]*zz - up[2]*zy, xy = up[2]*zx - up[0]*zz, xz = up[0]*zy - up[1]*zx;
+    len = Math.hypot(xx, xy, xz) || 1; xx /= len; xy /= len; xz /= len;
+    let yx = zy*xz - zz*xy, yy = zz*xx - zx*xz, yz = zx*xy - zy*xx;
+    out[0] = xx; out[1] = yx; out[2] = zx; out[3] = 0;
+    out[4] = xy; out[5] = yy; out[6] = zy; out[7] = 0;
+    out[8] = xz; out[9] = yz; out[10] = zz; out[11] = 0;
+    out[12] = -(xx*eye[0] + xy*eye[1] + xz*eye[2]);
+    out[13] = -(yx*eye[0] + yy*eye[1] + yz*eye[2]);
+    out[14] = -(zx*eye[0] + zy*eye[1] + zz*eye[2]);
+    out[15] = 1;
+    return out;
+  },
+  translate: (x, y, z, out = new Float32Array(16)) => {
+    mat4.identity(out); out[12] = x; out[13] = y; out[14] = z; return out;
+  },
+  invert: (m, out = new Float32Array(16)) => {
+    const a00=m[0],a01=m[1],a02=m[2],a03=m[3],a10=m[4],a11=m[5],a12=m[6],a13=m[7],
+          a20=m[8],a21=m[9],a22=m[10],a23=m[11],a30=m[12],a31=m[13],a32=m[14],a33=m[15];
+    const b00=a00*a11-a01*a10, b01=a00*a12-a02*a10, b02=a00*a13-a03*a10,
+          b03=a01*a12-a02*a11, b04=a01*a13-a03*a11, b05=a02*a13-a03*a12,
+          b06=a20*a31-a21*a30, b07=a20*a32-a22*a30, b08=a20*a33-a23*a30,
+          b09=a21*a32-a22*a31, b10=a21*a33-a23*a31, b11=a22*a33-a23*a32;
+    let det = b00*b11 - b01*b10 + b02*b09 + b03*b08 - b04*b07 + b05*b06;
+    if (!det) return null;
+    det = 1 / det;
+    out[0]=(a11*b11-a12*b10+a13*b09)*det; out[1]=(a02*b10-a01*b11-a03*b09)*det;
+    out[2]=(a31*b05-a32*b04+a33*b03)*det; out[3]=(a22*b04-a21*b05-a23*b03)*det;
+    out[4]=(a12*b08-a10*b11-a13*b07)*det; out[5]=(a00*b11-a02*b08+a03*b07)*det;
+    out[6]=(a32*b02-a30*b05-a33*b01)*det; out[7]=(a20*b05-a22*b02+a23*b01)*det;
+    out[8]=(a10*b10-a11*b08+a13*b06)*det; out[9]=(a01*b08-a00*b10-a03*b06)*det;
+    out[10]=(a30*b04-a31*b02+a33*b00)*det; out[11]=(a21*b02-a20*b04-a23*b00)*det;
+    out[12]=(a11*b07-a10*b09-a12*b06)*det; out[13]=(a00*b09-a01*b07+a02*b06)*det;
+    out[14]=(a31*b01-a30*b03-a32*b00)*det; out[15]=(a20*b03-a21*b01+a22*b00)*det;
+    return out;
+  }
+};
+
+function hexToRgb(hex) {
+  const v = parseInt(hex.replace('#', ''), 16);
+  return [((v >> 16) & 255) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255];
+}
+
+function mix3(a, b, t) {
+  return [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, a[2]+(b[2]-a[2])*t];
+}
+
+function lerp(a, b, t) { return a + (b - a) * t; }
+function clamp(v, mn, mx) { return Math.max(mn, Math.min(mx, v)); }
+
+/* Ray vs AABB intersection */
+function rayAABB(ro, rd, min, max) {
+  let tmin = -Infinity, tmax = Infinity;
+  for (let i = 0; i < 3; i++) {
+    if (Math.abs(rd[i]) < 1e-6) {
+      if (ro[i] < min[i] || ro[i] > max[i]) return null;
+    } else {
+      let t1 = (min[i] - ro[i]) / rd[i];
+      let t2 = (max[i] - ro[i]) / rd[i];
+      if (t1 > t2) [t1, t2] = [t2, t1];
+      tmin = Math.max(tmin, t1);
+      tmax = Math.min(tmax, t2);
+      if (tmin > tmax) return null;
+    }
+  }
+  return tmax >= 0 ? Math.max(tmin, 0) : null;
+}
+
+/* ==========================================================================
+   3. WEBGL INIT & SHADERS
+   ========================================================================== */
+const canvas = document.getElementById('gl-canvas');
+const gl = canvas.getContext('webgl', { antialias: true, alpha: false, powerPreference: 'high-performance' })
+        || canvas.getContext('experimental-webgl', { antialias: true });
+
+if (!gl) {
+  document.getElementById('webgl-error').style.display = 'grid';
+  return;
+}
+
+function compileShader(type, src) {
+  const s = gl.createShader(type);
+  gl.shaderSource(s, src);
+  gl.compileShader(s);
+  if (!gl.compileStatus && !gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+    console.error(gl.getShaderInfoLog(s), src);
+    throw new Error('Shader compile failed');
+  }
+  return s;
+}
+
+function createProgram(vsSrc, fsSrc) {
+  const p = gl.createProgram();
+  gl.attachShader(p, compileShader(gl.VERTEX_SHADER, vsSrc));
+  gl.attachShader(p, compileShader(gl.FRAGMENT_SHADER, fsSrc));
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+    console.error(gl.getProgramInfoLog(p));
+    throw new Error('Program link failed');
+  }
+  return p;
+}
+
+/* Sky dome shader */
+const skyProg = createProgram(
+  `attribute vec2 aPos;
+   varying vec2 vUv;
+   void main() { vUv = aPos * 0.5 + 0.5; gl_Position = vec4(aPos, 0.9999, 1.0); }`,
+  `precision mediump float;
+   varying vec2 vUv;
+   uniform mat4 uInvVP;
+   uniform vec3 uSkyTop;
+   uniform vec3 uSkyMid;
+   uniform vec3 uSkyBot;
+   uniform vec3 uSunDir;
+   uniform vec3 uSunCol;
+   uniform float uNight;
+   uniform float uTime;
+   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+   void main() {
+     vec4 ndc = vec4(vUv * 2.0 - 1.0, 1.0, 1.0);
+     vec4 world = uInvVP * ndc;
+     vec3 dir = normalize(world.xyz / world.w);
+     float h = clamp(dir.y, -0.25, 1.0);
+     vec3 col = h >= 0.0
+       ? mix(uSkyMid, uSkyTop, pow(h, 0.62))
+       : mix(uSkyMid, uSkyBot, clamp(-h * 4.0, 0.0, 1.0));
+     // Horizon warmth
+     float horiz = pow(1.0 - clamp(abs(dir.y), 0.0, 1.0), 5.0);
+     col += uSunCol * horiz * 0.16 * (1.0 - uNight * 0.7);
+     // Sun / moon glow
+     float sdot = max(dot(dir, normalize(uSunDir)), 0.0);
+     col += uSunCol * pow(sdot, 9.0) * (0.28 - uNight * 0.14);
+     col += uSunCol * smoothstep(0.9985, 0.9995, sdot) * (1.1 - uNight * 0.45);
+     // Subtle stars at night
+     float starVis = smoothstep(0.45, 0.92, uNight);
+     if (starVis > 0.01 && dir.y > 0.06) {
+       vec2 sg = floor(dir.xz / (dir.y + 0.18) * 140.0);
+       float r = hash(sg);
+       if (r > 0.9945) {
+         float twinkle = 0.65 + 0.35 * sin(uTime * 1.8 + r * 900.0);
+         col += vec3(0.85, 0.90, 1.0) * starVis * twinkle * smoothstep(0.06, 0.32, dir.y) * 0.85;
+       }
+     }
+     gl_FragColor = vec4(col, 1.0);
+   }`
+);
+
+/* Architectural PBR-inspired shader */
+const mainProg = createProgram(
+  `attribute vec3 aPos;
+   attribute vec3 aNorm;
+   attribute vec2 aUv;
+   uniform mat4 uVP;
+   uniform mat4 uModel;
+   varying vec3 vWorldPos;
+   varying vec3 vNorm;
+   varying vec2 vUv;
+   void main() {
+     vec4 wp = uModel * vec4(aPos, 1.0);
+     vWorldPos = wp.xyz;
+     vNorm = normalize(aNorm);
+     vUv = aUv;
+     gl_Position = uVP * wp;
+   }`,
+  `precision mediump float;
+   varying vec3 vWorldPos;
+   varying vec3 vNorm;
+   varying vec2 vUv;
+
+   uniform vec3 uCamPos;
+   uniform vec3 uColor;
+   uniform float uOpacity;
+   uniform float uRough;
+   uniform float uMetal;
+   uniform float uEmissive;
+   uniform vec3 uEmissiveCol;
+   uniform float uUseTex;
+   uniform float uUseEmissiveTex;
+   uniform float uNight;
+   uniform float uTime;
+   uniform float uWater;
+
+   uniform sampler2D uTex;
+   uniform sampler2D uEmissiveTex;
+
+   uniform vec3 uSunDir;
+   uniform vec3 uSunCol;
+   uniform vec3 uSkyAmbient;
+   uniform vec3 uGroundAmbient;
+   uniform vec3 uFogCol;
+   uniform float uFogDensity;
+
+   uniform vec3 uPLPos[4];
+   uniform vec3 uPLCol[4];
+   uniform float uPLRad[4];
+
+   void main() {
+     vec3 N = normalize(vNorm);
+     if (!gl_FrontFacing) N = -N;
+     vec3 V = normalize(uCamPos - vWorldPos);
+
+     vec2 uv = vUv;
+     if (uWater > 0.5) {
+       uv += vec2(sin(vWorldPos.z * 0.9 + uTime * 1.4) * 0.015, cos(vWorldPos.x * 0.8 + uTime * 1.1) * 0.015);
+       N = normalize(N + vec3(
+         sin(vWorldPos.x * 2.1 + uTime * 2.1) * 0.06,
+         0.0,
+         cos(vWorldPos.z * 2.4 + uTime * 1.8) * 0.06
+       ));
+     }
+
+     vec3 baseCol = uColor;
+     if (uUseTex > 0.5) {
+       vec3 tex = texture2D(uTex, uv).rgb;
+       baseCol = uColor * tex;
+     }
+
+     // Hemisphere ambient
+     float hemi = N.y * 0.5 + 0.5;
+     vec3 ambient = mix(uGroundAmbient, uSkyAmbient, hemi) * baseCol;
+
+     // Directional sun/moon light
+     vec3 L = normalize(uSunDir);
+     float ndl = max(dot(N, L), 0.0);
+     float softWrap = max(dot(N, L) * 0.6 + 0.4, 0.0);
+     vec3 diff = uSunCol * baseCol * mix(ndl, softWrap * 0.85, 0.25);
+
+     // Specular highlight (Blinn-Phong scaled by roughness)
+     vec3 H = normalize(L + V);
+     float specPow = mix(128.0, 10.0, uRough * uRough);
+     float specStr = mix(0.95, 0.06, uRough);
+     float spec = pow(max(dot(N, H), 0.0), specPow) * specStr;
+     vec3 specTint = mix(vec3(1.0), baseCol, uMetal);
+     vec3 specular = uSunCol * specTint * spec;
+
+     // Fresnel sky reflection (crucial for glass curtain wall & water)
+     float fres = pow(1.0 - max(dot(N, V), 0.0), 4.0);
+     float reflAmt = mix(0.05, 0.85, clamp(1.0 - uRough, 0.0, 1.0)) * (0.35 + 0.65 * fres);
+     vec3 envCol = mix(uFogCol, uSkyAmbient * 1.35, clamp(reflect(-V, N).y * 0.5 + 0.5, 0.0, 1.0));
+     vec3 color = ambient + diff * (1.0 - uMetal * 0.45) + specular + envCol * reflAmt * (0.4 + uMetal * 0.5);
+
+     // Interior / practical point lights
+     for (int i = 0; i < 4; i++) {
+       if (uPLRad[i] > 0.01) {
+         vec3 lp = uPLPos[i] - vWorldPos;
+         float d = length(lp);
+         if (d < uPLRad[i]) {
+           float att = pow(1.0 - d / uPLRad[i], 1.7);
+           vec3 ld = lp / max(d, 0.001);
+           float pndl = max(dot(N, ld), 0.0) * 0.8 + 0.2;
+           color += uPLCol[i] * baseCol * pndl * att * 0.92;
+           vec3 ph = normalize(ld + V);
+           color += uPLCol[i] * pow(max(dot(N, ph), 0.0), mix(64.0, 12.0, uRough)) * att * 0.3 * (1.0 - uRough * 0.7);
+         }
+       }
+     }
+
+     // Emissive + window glow map
+     vec3 em = uEmissiveCol * uEmissive;
+     if (uUseEmissiveTex > 0.5) {
+       vec3 et = texture2D(uEmissiveTex, vUv).rgb;
+       em += et * (smoothstep(0.26, 0.88, uNight) * 1.38);
+     }
+     color += em;
+
+     if (uWater > 0.5) {
+       float caustic = 0.5 + 0.5 * sin(vWorldPos.x * 3.2 + uTime * 2.0) * cos(vWorldPos.z * 2.9 - uTime * 1.6);
+       color += vec3(0.22, 0.72, 0.82) * caustic * 0.14;
+     }
+
+     // Subtle exponential fog
+     float dist = length(uCamPos - vWorldPos);
+     float fogFactor = 1.0 - exp(-pow(dist * uFogDensity, 1.5));
+     color = mix(color, uFogCol, clamp(fogFactor, 0.0, 0.92));
+
+     // Gentle tone map
+     color = color / (color + vec3(0.88)) * 1.32;
+     gl_FragColor = vec4(color, uOpacity);
+   }`
+);
+
+/* Wireframe highlight shader */
+const lineProg = createProgram(
+  `attribute vec3 aPos;
+   uniform mat4 uVP;
+   void main() { gl_Position = uVP * vec4(aPos, 1.0); }`,
+  `precision mediump float;
+   uniform vec3 uColor;
+   uniform float uAlpha;
+   void main() { gl_FragColor = vec4(uColor, uAlpha); }`
+);
+
+/* Collect uniform / attrib locations */
+function getLocs(prog, attribs, uniforms) {
+  const a = {}, u = {};
+  attribs.forEach(n => a[n] = gl.getAttribLocation(prog, n));
+  uniforms.forEach(n => u[n] = gl.getUniformLocation(prog, n));
+  return { prog, a, u };
+}
+
+const SKY = getLocs(skyProg, ['aPos'], ['uInvVP','uSkyTop','uSkyMid','uSkyBot','uSunDir','uSunCol','uNight','uTime']);
+const MAIN = getLocs(mainProg, ['aPos','aNorm','aUv'], [
+  'uVP','uModel','uCamPos','uColor','uOpacity','uRough','uMetal','uEmissive','uEmissiveCol',
+  'uUseTex','uUseEmissiveTex','uNight','uTime','uWater','uTex','uEmissiveTex',
+  'uSunDir','uSunCol','uSkyAmbient','uGroundAmbient','uFogCol','uFogDensity',
+  'uPLPos','uPLCol','uPLRad'
+]);
+const LINE = getLocs(lineProg, ['aPos'], ['uVP','uColor','uAlpha']);
+
+/* Sky quad buffer */
+const skyQuadBuf = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, skyQuadBuf);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+
+const lineBuf = gl.createBuffer();
+
+/* ==========================================================================
+   4. PROCEDURAL ARCHITECTURAL TEXTURES (Offline Canvas -> WebGL)
+   ========================================================================== */
+function makeTexture(size, drawFn, repeat = true) {
+  const c = document.createElement('canvas');
+  c.width = size; c.height = size;
+  const ctx = c.getContext('2d');
+  drawFn(ctx, size);
+  const tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+  gl.texParameteri(gl.TEXTURE_2D, gl.WRAP_S, repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.WRAP_T, repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  return tex;
+}
+
+const TEX = {
+  facadeGlass: makeTexture(256, (ctx, s) => {
+    const grad = ctx.createLinearGradient(0, 0, 0, s);
+    grad.addColorStop(0, '#7292a8');
+    grad.addColorStop(0.5, '#4b6c84');
+    grad.addColorStop(1, '#31495c');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, s, s);
+    // Spandrel horizontal band
+    ctx.fillStyle = '#d3c5aa';
+    ctx.fillRect(0, 0, s, 26);
+    ctx.fillStyle = '#2b3e4f';
+    ctx.fillRect(0, 26, s, 14);
+    // Vertical glass panes & warm subtle curtains
+    const cols = 4;
+    const cw = s / cols;
+    for (let i = 0; i < cols; i++) {
+      const seed = Math.sin(i * 12.9898) * 43758.5453;
+      const frac = seed - Math.floor(seed);
+      if (frac > 0.4) {
+        ctx.fillStyle = 'rgba(255,232,195,0.16)';
+        ctx.fillRect(i * cw + 4, 42, cw - 8, s - 46);
+      }
+      // Subtle drape shadow
+      ctx.fillStyle = 'rgba(20,30,40,0.22)';
+      ctx.fillRect(i * cw + 4, 42, 10, s - 46);
+      ctx.fillRect((i + 1) * cw - 14, 42, 10, s - 46);
+      // Aluminum vertical mullion
+      ctx.fillStyle = '#c9b898';
+      ctx.fillRect(i * cw, 0, 4, s);
+    }
+    ctx.fillStyle = '#c9b898';
+    ctx.fillRect(s - 4, 0, 4, s);
+  }),
+  facadeGlow: makeTexture(256, (ctx, s) => {
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(0, 0, s, s);
+    const cols = 4;
+    const cw = s / cols;
+    const litStates = [0.95, 0.12, 0.85, 0.45];
+    for (let i = 0; i < cols; i++) {
+      const l = litStates[i];
+      const g = ctx.createLinearGradient(0, 44, 0, s - 8);
+      g.addColorStop(0, `rgba(255, 224, 165, ${l * 0.72})`);
+      g.addColorStop(0.65, `rgba(255, 198, 122, ${l * 0.92})`);
+      g.addColorStop(1, `rgba(218, 152, 82, ${l * 0.55})`);
+      ctx.fillStyle = g;
+      ctx.fillRect(i * cw + 6, 44, cw - 12, s - 50);
+    }
+  }),
+  travertine: makeTexture(256, (ctx, s) => {
+    ctx.fillStyle = '#ded4c2';
+    ctx.fillRect(0, 0, s, s);
+    for (let y = 0; y < s; y += 3) {
+      const n = Math.sin(y * 0.17) * 0.5 + Math.cos(y * 0.05) * 0.5;
+      ctx.fillStyle = `rgba(175, 158, 130, ${0.07 + 0.08 * Math.abs(n)})`;
+      ctx.fillRect(0, y, s, 2);
+    }
+    ctx.strokeStyle = 'rgba(130,115,92,0.22)';
+    ctx.lineWidth = 2;
+    for (let y = 0; y < s; y += 64) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(s, y); ctx.stroke();
+      for (let x = (y % 128 === 0 ? 0 : 64); x < s; x += 128) {
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 64); ctx.stroke();
+      }
+    }
+  }),
+  marble: makeTexture(256, (ctx, s) => {
+    ctx.fillStyle = '#f2eee6';
+    ctx.fillRect(0, 0, s, s);
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 16; i++) {
+      ctx.strokeStyle = i % 3 === 0 ? 'rgba(182, 156, 108, 0.24)' : 'rgba(145, 145, 145, 0.16)';
+      ctx.beginPath();
+      let x = (i * 37) % s, y = 0;
+      ctx.moveTo(x, y);
+      for (let k = 0; k < 8; k++) {
+        x += Math.sin(i * 3 + k * 1.4) * 28;
+        y += s / 8;
+        ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(155,148,136,0.22)';
+    ctx.strokeRect(0, 0, s / 2, s / 2);
+    ctx.strokeRect(s / 2, s / 2, s / 2, s / 2);
+  }),
+  parquet: makeTexture(256, (ctx, s) => {
+    ctx.fillStyle = '#a47e54';
+    ctx.fillRect(0, 0, s, s);
+    const rows = 8, rh = s / rows;
+    for (let r = 0; r < rows; r++) {
+      const off = (r % 2) * 32;
+      for (let c = -1; c < 5; c++) {
+        const shade = ((r * 7 + c * 13) & 7) * 5 - 16;
+        ctx.fillStyle = `rgb(${168 + shade}, ${128 + shade * 0.8}, ${86 + shade * 0.6})`;
+        ctx.fillRect(c * 64 + off, r * rh, 63, rh - 1);
+      }
+    }
+  }),
+  carpet: makeTexture(128, (ctx, s) => {
+    ctx.fillStyle = '#6c6258';
+    ctx.fillRect(0, 0, s, s);
+    for (let i = 0; i < 600; i++) {
+      const x = (i * 73) % s, y = (i * 41) % s;
+      ctx.fillStyle = i % 2 ? 'rgba(255,246,232,0.06)' : 'rgba(25,20,16,0.08)';
+      ctx.fillRect(x, y, 2, 2);
+    }
+    ctx.strokeStyle = 'rgba(210,180,120,0.12)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(8, 8, s - 16, s - 16);
+  }),
+  rug: makeTexture(256, (ctx, s) => {
+    ctx.fillStyle = '#d9d0c1';
+    ctx.fillRect(0, 0, s, s);
+    ctx.strokeStyle = '#9e8455';
+    ctx.lineWidth = 10;
+    ctx.strokeRect(18, 18, s - 36, s - 36);
+    ctx.strokeStyle = 'rgba(95,84,70,0.22)';
+    ctx.lineWidth = 2;
+    for (let i = 48; i < s - 32; i += 32) {
+      ctx.beginPath(); ctx.moveTo(i, 36); ctx.lineTo(i, s - 36); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(36, i); ctx.lineTo(s - 36, i); ctx.stroke();
+    }
+  }),
+  plaza: makeTexture(256, (ctx, s) => {
+    ctx.fillStyle = '#8b8882';
+    ctx.fillRect(0, 0, s, s);
+    for (let y = 0; y < s; y += 32) {
+      for (let x = 0; x < s; x += 32) {
+        const d = ((x * 3 + y * 5) % 19) - 9;
+        ctx.fillStyle = `rgb(${138 + d}, ${134 + d}, ${126 + d})`;
+        ctx.fillRect(x + 1, y + 1, 30, 30);
+      }
+    }
+  }),
+  art: makeTexture(256, (ctx, s) => {
+    const g = ctx.createLinearGradient(0, 0, s, s);
+    g.addColorStop(0, '#1e2730');
+    g.addColorStop(0.55, '#46413b');
+    g.addColorStop(1, '#c8a363');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, s, s);
+    ctx.strokeStyle = 'rgba(248,238,214,0.68)';
+    ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(s * 0.48, s * 0.52, s * 0.28, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = 'rgba(218, 178, 102, 0.55)';
+    ctx.fillRect(s * 0.55, s * 0.18, s * 0.22, s * 0.52);
+    ctx.fillStyle = 'rgba(245, 240, 228, 0.8)';
+    ctx.fillRect(s * 0.16, s * 0.62, s * 0.34, 6);
+  }, false),
+  tv: makeTexture(256, (ctx, s) => {
+    const g = ctx.createLinearGradient(0, 0, 0, s);
+    g.addColorStop(0, '#0e1924'); g.addColorStop(1, '#263a4c');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, s, s);
+    ctx.strokeStyle = '#d2ae6d'; ctx.lineWidth = 3;
+    ctx.strokeRect(18, 22, s - 36, s - 44);
+    ctx.fillStyle = '#f2ead8';
+    ctx.font = 'bold 42px Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Hilton', s / 2, s / 2 - 4);
+    ctx.fillStyle = '#d2ae6d';
+    ctx.font = '16px sans-serif';
+    ctx.fillText('TASHKENT CITY', s / 2, s / 2 + 26);
+  }, false),
+  hiltonSign: makeTexture(512, (ctx, s) => {
+    ctx.clearRect(0, 0, s, s);
+    ctx.fillStyle = '#18222e';
+    ctx.fillRect(0, 0, s, s);
+    ctx.fillStyle = '#f6efe0';
+    ctx.font = 'bold 156px Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Hilton', s / 2, s / 2 + 4);
+    ctx.fillStyle = '#d8b46e';
+    ctx.fillRect(80, s * 0.78, s - 160, 8);
+  }, false),
+  pool: makeTexture(256, (ctx, s) => {
+    const g = ctx.createLinearGradient(0, 0, s, s);
+    g.addColorStop(0, '#1fa0bf'); g.addColorStop(0.5, '#2ec1d8'); g.addColorStop(1, '#1484a3');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, s, s);
+    ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i < s; i += 24) {
+      ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, s); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(s, i); ctx.stroke();
+    }
+  }),
+  cityWin: makeTexture(128, (ctx, s) => {
+    ctx.fillStyle = '#2d3b4a'; ctx.fillRect(0, 0, s, s);
+    for (let y = 8; y < s; y += 16) {
+      for (let x = 6; x < s; x += 16) {
+        const lit = ((x * 7 + y * 13) % 11) > 4;
+        ctx.fillStyle = lit ? '#8aa2b8' : '#1f2a36';
+        ctx.fillRect(x, y, 9, 10);
+      }
+    }
+  }),
+  cityGlow: makeTexture(128, (ctx, s) => {
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, s, s);
+    for (let y = 8; y < s; y += 16) {
+      for (let x = 6; x < s; x += 16) {
+        const lit = ((x * 7 + y * 13) % 11) > 6;
+        if (lit) {
+          ctx.fillStyle = ((x + y) % 3 === 0) ? '#ffd9a0' : '#a9c8e8';
+          ctx.fillRect(x, y, 9, 10);
+        }
+      }
+    }
+  })
+};
+
+/* ==========================================================================
+   5. MATERIALS & MESH BATCHER
+   ========================================================================== */
+function mat(color, opts = {}) {
+  return {
+    key: [
+      color, opts.opacity ?? 1, opts.rough ?? 0.65, opts.metal ?? 0.05,
+      opts.emissive ?? 0, opts.emissiveCol ?? '#ffcf87',
+      opts.texName ?? '', opts.emissiveTexName ?? '', opts.water ? 1 : 0, opts.dbl ? 1 : 0
+    ].join('|'),
+    color: hexToRgb(color),
+    opacity: opts.opacity ?? 1,
+    rough: opts.rough ?? 0.65,
+    metal: opts.metal ?? 0.05,
+    emissive: opts.emissive ?? 0,
+    emissiveCol: hexToRgb(opts.emissiveCol ?? '#ffcf87'),
+    tex: opts.texName ? TEX[opts.texName] : null,
+    emissiveTex: opts.emissiveTexName ? TEX[opts.emissiveTexName] : null,
+    water: !!opts.water,
+    doubleSided: !!opts.dbl
+  };
+}
+
+const MAT = {
+  travertine: mat('#e6dcc9', { rough: 0.72, texName: 'travertine' }),
+  travertineDark: mat('#bcae97', { rough: 0.78, texName: 'travertine' }),
+  bronze: mat('#9b7d4e', { rough: 0.34, metal: 0.78 }),
+  gold: mat('#d7b16a', { rough: 0.24, metal: 0.88 }),
+  goldGlow: mat('#f0cb82', { rough: 0.3, metal: 0.5, emissive: 0.85, emissiveCol: '#ffca72' }),
+  lampGlow: mat('#fff0cf', { rough: 0.4, emissive: 1.5, emissiveCol: '#ffd88f' }),
+  ledStrip: mat('#ffefc9', { rough: 0.4, emissive: 1.15, emissiveCol: '#ffd584' }),
+  glassTower: mat('#b6ccd9', { rough: 0.14, metal: 0.45, texName: 'facadeGlass', emissiveTexName: 'facadeGlow' }),
+  glassClear: mat('#a9d1e4', { rough: 0.08, metal: 0.2, opacity: 0.32, dbl: true }),
+  glassRail: mat('#b9dce8', { rough: 0.1, metal: 0.15, opacity: 0.28, dbl: true }),
+  glassDark: mat('#2b4052', { rough: 0.12, metal: 0.4, opacity: 0.65, dbl: true }),
+  hiltonSign: mat('#ffffff', { rough: 0.32, texName: 'hiltonSign', emissiveTexName: 'hiltonSignGlow', emissive: 0.0 }),
+  marble: mat('#f4f0e8', { rough: 0.24, metal: 0.06, texName: 'marble' }),
+  marbleDark: mat('#413c37', { rough: 0.28, metal: 0.1 }),
+  parquet: mat('#d2b086', { rough: 0.52, texName: 'parquet' }),
+  woodDark: mat('#4a3525', { rough: 0.58 }),
+  woodWarm: mat('#7d5a3b', { rough: 0.55 }),
+  carpet: mat('#a89b8d', { rough: 0.94, texName: 'carpet' }),
+  rug: mat('#e6ddd0', { rough: 0.96, texName: 'rug' }),
+  wallCream: mat('#ece4d7', { rough: 0.85 }),
+  wallSlate: mat('#2f3944', { rough: 0.78 }),
+  wallCut: mat('#3a3630', { rough: 0.88 }),
+  fabricWhite: mat('#f7f4ee', { rough: 0.9 }),
+  fabricLinen: mat('#d9cfbe', { rough: 0.92 }),
+  fabricTaupe: mat('#8e7e6c', { rough: 0.9 }),
+  fabricCharcoal: mat('#39404a', { rough: 0.88 }),
+  fabricSage: mat('#6c8273', { rough: 0.88 }),
+  fabricCamel: mat('#b38758', { rough: 0.86 }),
+  curtain: mat('#e8dfd1', { rough: 0.85, opacity: 0.86, dbl: true }),
+  chrome: mat('#d8dde2', { rough: 0.18, metal: 0.92 }),
+  blackMetal: mat('#1f242a', { rough: 0.38, metal: 0.75 }),
+  plaza: mat('#9b958a', { rough: 0.84, texName: 'plaza' }),
+  grass: mat('#4e704c', { rough: 0.95 }),
+  treeDark: mat('#345238', { rough: 0.88 }),
+  treeLight: mat('#4b7347', { rough: 0.85 }),
+  road: mat('#2a2e33', { rough: 0.9 }),
+  roadLine: mat('#dcd6c8', { rough: 0.85 }),
+  pool: mat('#3cc4dc', { rough: 0.08, metal: 0.15, opacity: 0.84, texName: 'pool', water: true, emissive: 0.34, emissiveCol: '#20a8c8' }),
+  art: mat('#ffffff', { rough: 0.48, texName: 'art' }),
+  tv: mat('#ffffff', { rough: 0.25, texName: 'tv', emissive: 0.32, emissiveCol: '#85b2d8' }),
+  cityBldg: mat('#8693a2', { rough: 0.48, metal: 0.22, texName: 'cityWin', emissiveTexName: 'cityGlow' }),
+  ceramic: mat('#faf9f6', { rough: 0.18, metal: 0.05 }),
+  mirror: mat('#cfdce4', { rough: 0.05, metal: 0.88 }),
+  mirrorGlow: mat('#f7f4eb', { rough: 0.3, emissive: 0.9, emissiveCol: '#fff3d6' }),
+  plantPot: mat('#c9c0b1', { rough: 0.78 }),
+  roofDeck: mat('#9a734f', { rough: 0.72, texName: 'parquet' }),
+  groundExt: mat('#2a323b', { rough: 0.95 }),
+  sofaGreen: mat('#4c6158', { rough: 0.88 }),
+  cushionGold: mat('#c7a05d', { rough: 0.86 })
+};
+
+class MeshBuilder {
+  constructor() {
+    this.buckets = new Map();
+  }
+  getBucket(m) {
+    let b = this.buckets.get(m.key);
+    if (!b) {
+      b = { mat: m, pos: [], norm: [], uv: [], idx: [] };
+      this.buckets.set(m.key, b);
+    }
+    return b;
+  }
+  quad(b, p0, p1, p2, p3, n, uScale = 1, vScale = 1, u0 = 0, v0 = 0) {
+    const base = b.pos.length / 3;
+    b.pos.push(...p0, ...p1, ...p2, ...p3);
+    b.norm.push(...n, ...n, ...n, ...n);
+    b.uv.push(u0, v0, u0 + uScale, v0, u0 + uScale, v0 + vScale, u0, v0 + vScale);
+    b.idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  }
+  box(cx, cy, cz, w, h, d, m, uvScale = 0.25) {
+    const b = this.getBucket(m);
+    const x0 = cx - w / 2, x1 = cx + w / 2;
+    const y0 = cy - h / 2, y1 = cy + h / 2;
+    const z0 = cz - d / 2, z1 = cz + d / 2;
+    const uvW = m.tex && uvScale > 0 ? Math.max(1, Math.round(w * uvScale * 2) / 2) : 1;
+    const uvH = m.tex && uvScale > 0 ? Math.max(1, Math.round(h * uvScale * 2) / 2) : 1;
+    const uvD = m.tex && uvScale > 0 ? Math.max(1, Math.round(d * uvScale * 2) / 2) : 1;
+    // If non-tiled texture (sign/art/tv), stretch cleanly 0..1
+    const s = uvScale === 0 ? [1, 1, 1] : [uvW, uvH, uvD];
+    // +Z front
+    this.quad(b, [x0,y0,z1], [x1,y0,z1], [x1,y1,z1], [x0,y1,z1], [0,0,1], s[0], s[1]);
+    // -Z back
+    this.quad(b, [x1,y0,z0], [x0,y0,z0], [x0,y1,z0], [x1,y1,z0], [0,0,-1], s[0], s[1]);
+    // +X right
+    this.quad(b, [x1,y0,z1], [x1,y0,z0], [x1,y1,z0], [x1,y1,z1], [1,0,0], s[2], s[1]);
+    // -X left
+    this.quad(b, [x0,y0,z0], [x0,y0,z1], [x0,y1,z1], [x0,y1,z0], [-1,0,0], s[2], s[1]);
+    // +Y top
+    this.quad(b, [x0,y1,z1], [x1,y1,z1], [x1,y1,z0], [x0,y1,z0], [0,1,0], s[0], s[2]);
+    // -Y bottom
+    this.quad(b, [x0,y0,z0], [x1,y0,z0], [x1,y0,z1], [x0,y0,z1], [0,-1,0], s[0], s[2]);
+  }
+  /* Box positioned by bottom-center (x, yBottom, z) — avoids floating furniture! */
+  boxB(x, yBot, z, w, h, d, m, uvScale = 0.25) {
+    this.box(x, yBot + h / 2, z, w, h, d, m, uvScale);
+  }
+  cyl(cx, yBot, cz, rTop, rBot, h, segs, m) {
+    const b = this.getBucket(m);
+    const y0 = yBot, y1 = yBot + h;
+    const baseSide = b.pos.length / 3;
+    const slope = (rBot - rTop) / (h || 1);
+    for (let i = 0; i <= segs; i++) {
+      const a = (i / segs) * Math.PI * 2;
+      const ca = Math.cos(a), sa = Math.sin(a);
+      const nx = ca, nz = sa, ny = slope;
+      const nl = Math.hypot(nx, ny, nz) || 1;
+      b.pos.push(cx + rBot * ca, y0, cz + rBot * sa);
+      b.norm.push(nx/nl, ny/nl, nz/nl);
+      b.uv.push(i / segs, 0);
+      b.pos.push(cx + rTop * ca, y1, cz + rTop * sa);
+      b.norm.push(nx/nl, ny/nl, nz/nl);
+      b.uv.push(i / segs, 1);
+    }
+    for (let i = 0; i < segs; i++) {
+      const p = baseSide + i * 2;
+      b.idx.push(p, p + 2, p + 3, p, p + 3, p + 1);
+    }
+    // Top cap
+    if (rTop > 0.001) {
+      const cTop = b.pos.length / 3;
+      b.pos.push(cx, y1, cz); b.norm.push(0, 1, 0); b.uv.push(0.5, 0.5);
+      for (let i = 0; i <= segs; i++) {
+        const a = (i / segs) * Math.PI * 2;
+        b.pos.push(cx + rTop * Math.cos(a), y1, cz + rTop * Math.sin(a));
+        b.norm.push(0, 1, 0);
+        b.uv.push(0.5 + 0.5 * Math.cos(a), 0.5 + 0.5 * Math.sin(a));
+      }
+      for (let i = 1; i <= segs; i++) b.idx.push(cTop, cTop + i + 1, cTop + i);
+    }
+    // Bottom cap
+    if (rBot > 0.001) {
+      const cBot = b.pos.length / 3;
+      b.pos.push(cx, y0, cz); b.norm.push(0, -1, 0); b.uv.push(0.5, 0.5);
+      for (let i = 0; i <= segs; i++) {
+        const a = (i / segs) * Math.PI * 2;
+        b.pos.push(cx + rBot * Math.cos(a), y0, cz + rBot * Math.sin(a));
+        b.norm.push(0, -1, 0);
+        b.uv.push(0.5 + 0.5 * Math.cos(a), 0.5 + 0.5 * Math.sin(a));
+      }
+      for (let i = 1; i <= segs; i++) b.idx.push(cBot, cBot + i, cBot + i + 1);
+    }
+  }
+  signPanel(cx, cy, cz, w, h, facing, m) {
+    const b = this.getBucket(m);
+    const hw = w / 2, hh = h / 2;
+    if (facing === 'z+') this.quad(b, [cx-hw,cy-hh,cz], [cx+hw,cy-hh,cz], [cx+hw,cy+hh,cz], [cx-hw,cy+hh,cz], [0,0,1], 1, 1);
+    else if (facing === 'z-') this.quad(b, [cx+hw,cy-hh,cz], [cx-hw,cy-hh,cz], [cx-hw,cy+hh,cz], [cx+hw,cy+hh,cz], [0,0,-1], 1, 1);
+    else if (facing === 'x+') this.quad(b, [cx,cy-hh,cz+hw], [cx,cy-hh,cz-hw], [cx,cy+hh,cz-hw], [cx,cy+hh,cz+hw], [1,0,0], 1, 1);
+    else this.quad(b, [cx,cy-hh,cz-hw], [cx,cy-hh,cz+hw], [cx,cy+hh,cz+hw], [cx,cy+hh,cz-hw], [-1,0,0], 1, 1);
+  }
+  /* Note: Canvas Y=0 is top; WebGL texture V=0 is top because flipY=false */
+  upload() {
+    const opaque = [], trans = [];
+    for (const b of this.buckets.values()) {
+      const posBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(b.pos), gl.STATIC_DRAW);
+      const normBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, normBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(b.norm), gl.STATIC_DRAW);
+      const uvBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, uvBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(b.uv), gl.STATIC_DRAW);
+      const idxBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(b.idx), gl.STATIC_DRAW);
+      const gpu = { mat: b.mat, posBuf, normBuf, uvBuf, idxBuf, count: b.idx.length };
+      if (b.mat.opacity < 0.99) trans.push(gpu); else opaque.push(gpu);
+    }
+    return { opaque, trans };
+  }
+}
+
+/* Fix V flip for image/sign textures by setting UNPACK_FLIP_Y_WEBGL false?
+   Wait: quad bottom vertex has v=0, top has v=1. So flipY=true puts canvas top at v=1! */
+function disposeMesh(mesh) {
+  if (!mesh) return;
+  [...mesh.opaque, ...mesh.trans].forEach(g => {
+    gl.deleteBuffer(g.posBuf); gl.deleteBuffer(g.normBuf);
+    gl.deleteBuffer(g.uvBuf); gl.deleteBuffer(g.idxBuf);
+  });
+}
+
+/* Re-upload textures with FLIP_Y = true so signs, TV & paintings are right-side up */
+gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+TEX.hiltonSign = makeTexture(512, (ctx, s) => {
+  ctx.fillStyle = '#111822'; ctx.fillRect(0, 0, s, s);
+  ctx.strokeStyle = '#c8a464'; ctx.lineWidth = 8; ctx.strokeRect(10, 10, s - 20, s - 20);
+  ctx.fillStyle = '#fff6e0';
+  ctx.font = 'bold 156px Georgia, serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('Hilton', s / 2, s / 2 - 18);
+  ctx.fillStyle = '#e0b96e';
+  ctx.fillRect(68, s * 0.70, s - 136, 10);
+  ctx.font = '700 34px sans-serif';
+  ctx.fillStyle = '#e8c987';
+  ctx.fillText('TASHKENT CITY', s / 2, s * 0.83);
+}, false);
+TEX.hiltonSignGlow = makeTexture(512, (ctx, s) => {
+  ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, s, s);
+  ctx.fillStyle = '#fff2ce';
+  ctx.font = 'bold 156px Georgia, serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('Hilton', s / 2, s / 2 - 18);
+  ctx.fillStyle = '#ffd178';
+  ctx.fillRect(68, s * 0.70, s - 136, 10);
+  ctx.font = '700 34px sans-serif';
+  ctx.fillText('TASHKENT CITY', s / 2, s * 0.83);
+}, false);
+TEX.tv = makeTexture(256, (ctx, s) => {
+  const g = ctx.createLinearGradient(0, 0, 0, s);
+  g.addColorStop(0, '#0f1b28'); g.addColorStop(1, '#263a4d');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, s, s);
+  ctx.strokeStyle = '#d2ae6d'; ctx.lineWidth = 4;
+  ctx.strokeRect(18, 22, s - 36, s - 44);
+  ctx.fillStyle = '#f4ece0';
+  ctx.font = 'bold 46px Georgia, serif'; ctx.textAlign = 'center';
+  ctx.fillText('Hilton', s / 2, s / 2 - 4);
+  ctx.fillStyle = '#d2ae6d';
+  ctx.font = '600 18px sans-serif';
+  ctx.fillText('XUSH KELIBSIZ', s / 2, s / 2 + 28);
+}, false);
+TEX.art = makeTexture(256, (ctx, s) => {
+  const g = ctx.createLinearGradient(0, 0, s, s);
+  g.addColorStop(0, '#1f2933'); g.addColorStop(0.55, '#4c453c'); g.addColorStop(1, '#c9a362');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, s, s);
+  ctx.strokeStyle = 'rgba(248,238,214,0.72)'; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.arc(s * 0.45, s * 0.5, s * 0.28, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = 'rgba(218, 178, 102, 0.62)';
+  ctx.fillRect(s * 0.55, s * 0.16, s * 0.22, s * 0.54);
+  ctx.fillStyle = 'rgba(245, 240, 228, 0.85)';
+  ctx.fillRect(s * 0.16, s * 0.64, s * 0.34, 8);
+}, false);
+TEX.facadeGlass = makeTexture(256, (ctx, s) => {
+  const grad = ctx.createLinearGradient(0, 0, 0, s);
+  grad.addColorStop(0, '#7c9eb4'); grad.addColorStop(0.55, '#4e718b'); grad.addColorStop(1, '#31485a');
+  ctx.fillStyle = grad; ctx.fillRect(0, 0, s, s);
+  ctx.fillStyle = '#ddd0b7'; ctx.fillRect(0, s - 28, s, 28);
+  ctx.fillStyle = '#293c4d'; ctx.fillRect(0, s - 42, s, 14);
+  const cols = 4, cw = s / cols;
+  for (let i = 0; i < cols; i++) {
+    ctx.fillStyle = 'rgba(255,236,202,0.14)';
+    if (i % 2 === 0) ctx.fillRect(i * cw + 4, 4, cw - 8, s - 48);
+    ctx.fillStyle = 'rgba(18,28,38,0.22)';
+    ctx.fillRect(i * cw + 4, 4, 10, s - 48);
+    ctx.fillRect((i + 1) * cw - 14, 4, 10, s - 48);
+    ctx.fillStyle = '#cbb998'; ctx.fillRect(i * cw, 0, 4, s);
+  }
+  ctx.fillStyle = '#cbb998'; ctx.fillRect(s - 4, 0, 4, s);
+});
+TEX.facadeGlow = makeTexture(256, (ctx, s) => {
+  ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, s, s);
+  const cols = 4, cw = s / cols, lit = [0.95, 0.14, 0.88, 0.52];
+  for (let i = 0; i < cols; i++) {
+    const g = ctx.createLinearGradient(0, 6, 0, s - 46);
+    g.addColorStop(0, `rgba(218, 152, 82, ${lit[i] * 0.5})`);
+    g.addColorStop(0.55, `rgba(255, 204, 130, ${lit[i] * 0.94})`);
+    g.addColorStop(1, `rgba(255, 228, 174, ${lit[i] * 0.72})`);
+    ctx.fillStyle = g;
+    ctx.fillRect(i * cw + 7, 6, cw - 14, s - 54);
+  }
+});
+MAT.hiltonSign.tex = TEX.hiltonSign;
+MAT.hiltonSign.emissiveTex = TEX.hiltonSignGlow;
+MAT.tv.tex = TEX.tv;
+MAT.art.tex = TEX.art;
+MAT.glassTower.tex = TEX.facadeGlass;
+MAT.glassTower.emissiveTex = TEX.facadeGlow;
+
+/* ==========================================================================
+   6. REUSABLE 3D FURNITURE & ARCHITECTURE HELPERS
+   ========================================================================== */
+function addTree(mb, x, y, z, scale = 1, cypress = false) {
+  mb.cyl(x, y, z, 0.16 * scale, 0.22 * scale, 1.3 * scale, 7, MAT.woodDark);
+  if (cypress) {
+    mb.cyl(x, y + 1.0 * scale, z, 0.12 * scale, 0.72 * scale, 3.6 * scale, 8, MAT.treeDark);
+    mb.cyl(x, y + 2.0 * scale, z, 0.08 * scale, 0.55 * scale, 2.5 * scale, 8, MAT.treeLight);
+  } else {
+    mb.cyl(x, y + 1.0 * scale, z, 0.95 * scale, 1.15 * scale, 1.2 * scale, 9, MAT.treeDark);
+    mb.cyl(x, y + 1.8 * scale, z, 0.58 * scale, 1.02 * scale, 1.0 * scale, 9, MAT.treeLight);
+    mb.cyl(x, y + 2.55 * scale, z, 0.15 * scale, 0.62 * scale, 0.65 * scale, 8, MAT.treeLight);
+  }
+}
+
+function addPlant(mb, x, y, z, s = 1) {
+  mb.cyl(x, y, z, 0.22 * s, 0.18 * s, 0.44 * s, 10, MAT.plantPot);
+  mb.cyl(x, y + 0.42 * s, z, 0.04 * s, 0.05 * s, 0.7 * s, 6, MAT.woodDark);
+  mb.cyl(x, y + 0.66 * s, z, 0.28 * s, 0.14 * s, 0.34 * s, 8, MAT.treeDark);
+  mb.cyl(x + 0.08 * s, y + 0.92 * s, z - 0.05 * s, 0.24 * s, 0.16 * s, 0.32 * s, 8, MAT.treeLight);
+  mb.cyl(x - 0.08 * s, y + 1.08 * s, z + 0.06 * s, 0.16 * s, 0.12 * s, 0.26 * s, 8, MAT.treeLight);
+}
+
+function addBed(mb, x, y, z, w = 2.0, d = 2.2, rotZ = false, accentMat = MAT.fabricTaupe) {
+  const bw = rotZ ? d : w;
+  const bd = rotZ ? w : d;
+  // Wood base frame
+  mb.boxB(x, y, z, bw + 0.14, 0.24, bd + 0.12, MAT.woodDark, 0);
+  // Mattress
+  mb.boxB(x, y + 0.24, z, bw, 0.28, bd, MAT.fabricWhite, 0);
+  // Folded duvet blanket
+  if (!rotZ) {
+    mb.boxB(x, y + 0.50, z + 0.26, bw + 0.04, 0.09, bd * 0.68, MAT.fabricLinen, 0);
+    mb.boxB(x, y + 0.54, z + bd * 0.33, bw + 0.06, 0.07, 0.46, accentMat, 0);
+    // Headboard
+    mb.boxB(x, y, z - bd / 2 - 0.09, bw + 0.5, 1.32, 0.16, MAT.fabricCharcoal, 0);
+    mb.boxB(x, y + 0.15, z - bd / 2 - 0.11, bw + 0.56, 1.12, 0.06, MAT.gold, 0);
+    // Pillows
+    const pCount = w > 1.5 ? 2 : 1;
+    for (let i = 0; i < pCount; i++) {
+      const px = pCount === 1 ? x : x + (i === 0 ? -w * 0.24 : w * 0.24);
+      mb.boxB(px, y + 0.52, z - bd / 2 + 0.34, w * (pCount === 1 ? 0.62 : 0.38), 0.16, 0.42, MAT.fabricWhite, 0);
+      mb.boxB(px, y + 0.54, z - bd / 2 + 0.60, w * (pCount === 1 ? 0.50 : 0.28), 0.14, 0.24, accentMat, 0);
+    }
+  } else {
+    mb.boxB(x + 0.24, y + 0.50, z, bw * 0.68, 0.09, bd + 0.04, MAT.fabricLinen, 0);
+    mb.boxB(x + bw * 0.33, y + 0.54, z, 0.46, 0.07, bd + 0.06, accentMat, 0);
+    mb.boxB(x - bw / 2 - 0.09, y, z, 0.16, 1.32, bd + 0.5, MAT.fabricCharcoal, 0);
+    mb.boxB(x - bw / 2 + 0.34, y + 0.52, z - bd * 0.22, 0.42, 0.16, bd * 0.38, MAT.fabricWhite, 0);
+    mb.boxB(x - bw / 2 + 0.34, y + 0.52, z + bd * 0.22, 0.42, 0.16, bd * 0.38, MAT.fabricWhite, 0);
+  }
+}
+
+function addNightstand(mb, x, y, z, withLamp = true, lampOn = true) {
+  mb.boxB(x, y, z, 0.56, 0.52, 0.46, MAT.woodWarm, 0);
+  mb.boxB(x, y + 0.52, z, 0.60, 0.04, 0.50, MAT.marble, 0.5);
+  mb.boxB(x, y + 0.26, z + 0.24, 0.18, 0.03, 0.03, MAT.gold, 0);
+  if (withLamp) {
+    mb.cyl(x, y + 0.56, z, 0.05, 0.09, 0.22, 10, MAT.gold);
+    mb.cyl(x, y + 0.78, z, 0.14, 0.19, 0.26, 12, lampOn ? MAT.lampGlow : MAT.fabricWhite);
+  }
+}
+
+function addFloorLamp(mb, x, y, z, lampOn = true) {
+  mb.cyl(x, y, z, 0.20, 0.22, 0.05, 12, MAT.gold);
+  mb.cyl(x, y + 0.05, z, 0.025, 0.025, 1.52, 8, MAT.gold);
+  mb.cyl(x, y + 1.50, z, 0.18, 0.26, 0.34, 14, lampOn ? MAT.lampGlow : MAT.fabricWhite);
+}
+
+function addSofa(mb, x, y, z, w = 2.4, d = 0.92, colMat = MAT.fabricCharcoal, facing = 'z+') {
+  const sw = (facing === 'x+' || facing === 'x-') ? d : w;
+  const sd = (facing === 'x+' || facing === 'x-') ? w : d;
+  mb.boxB(x, y, z, sw - 0.14, 0.10, sd - 0.14, MAT.blackMetal, 0);
+  mb.boxB(x, y + 0.10, z, sw, 0.32, sd, colMat, 0);
+  if (facing === 'z+') {
+    mb.boxB(x, y + 0.42, z - sd / 2 + 0.12, sw, 0.44, 0.22, colMat, 0);
+    mb.boxB(x - sw / 2 + 0.11, y + 0.42, z, 0.20, 0.28, sd, colMat, 0);
+    mb.boxB(x + sw / 2 - 0.11, y + 0.42, z, 0.20, 0.28, sd, colMat, 0);
+    mb.boxB(x - sw * 0.28, y + 0.43, z - 0.16, 0.38, 0.30, 0.12, MAT.cushionGold, 0);
+    mb.boxB(x + sw * 0.28, y + 0.43, z - 0.16, 0.38, 0.30, 0.12, MAT.fabricWhite, 0);
+  } else if (facing === 'z-') {
+    mb.boxB(x, y + 0.42, z + sd / 2 - 0.12, sw, 0.44, 0.22, colMat, 0);
+    mb.boxB(x - sw / 2 + 0.11, y + 0.42, z, 0.20, 0.28, sd, colMat, 0);
+    mb.boxB(x + sw / 2 - 0.11, y + 0.42, z, 0.20, 0.28, sd, colMat, 0);
+    mb.boxB(x - sw * 0.25, y + 0.43, z + 0.16, 0.38, 0.30, 0.12, MAT.cushionGold, 0);
+  } else if (facing === 'x+') {
+    mb.boxB(x - sw / 2 + 0.12, y + 0.42, z, 0.22, 0.44, sd, colMat, 0);
+    mb.boxB(x, y + 0.42, z - sd / 2 + 0.11, sw, 0.28, 0.20, colMat, 0);
+    mb.boxB(x, y + 0.42, z + sd / 2 - 0.11, sw, 0.28, 0.20, colMat, 0);
+    mb.boxB(x - 0.15, y + 0.43, z - sd * 0.26, 0.12, 0.30, 0.38, MAT.cushionGold, 0);
+  } else {
+    mb.boxB(x + sw / 2 - 0.12, y + 0.42, z, 0.22, 0.44, sd, colMat, 0);
+    mb.boxB(x, y + 0.42, z - sd / 2 + 0.11, sw, 0.28, 0.20, colMat, 0);
+    mb.boxB(x, y + 0.42, z + sd / 2 - 0.11, sw, 0.28, 0.20, colMat, 0);
+    mb.boxB(x + 0.15, y + 0.43, z + sd * 0.26, 0.12, 0.30, 0.38, MAT.cushionGold, 0);
+  }
+}
+
+function addArmchair(mb, x, y, z, colMat = MAT.fabricCamel) {
+  mb.cyl(x, y, z, 0.04, 0.28, 0.24, 10, MAT.blackMetal);
+  mb.cyl(x, y + 0.22, z, 0.42, 0.36, 0.24, 12, colMat);
+  mb.boxB(x, y + 0.44, z - 0.28, 0.72, 0.42, 0.16, colMat, 0);
+}
+
+function addCoffeeTable(mb, x, y, z, r = 0.56, round = true) {
+  if (round) {
+    mb.cyl(x, y, z, r * 0.72, r * 0.72, 0.36, 16, MAT.bronze);
+    mb.cyl(x, y + 0.36, z, r, r, 0.05, 18, MAT.marble);
+    // Decorative vase
+    mb.cyl(x + 0.12, y + 0.41, z - 0.08, 0.05, 0.09, 0.22, 10, MAT.gold);
+  } else {
+    mb.boxB(x, y, z, r * 2.1, 0.34, r * 1.15, MAT.woodDark, 0);
+    mb.boxB(x, y + 0.34, z, r * 2.2, 0.05, r * 1.25, MAT.marble, 0.5);
+  }
+}
+
+function addDesk(mb, x, y, z, w = 1.6, d = 0.65) {
+  mb.boxB(x, y + 0.72, z, w, 0.06, d, MAT.woodDark, 0);
+  mb.boxB(x - w / 2 + 0.08, y, z, 0.08, 0.72, d - 0.08, MAT.blackMetal, 0);
+  mb.boxB(x + w / 2 - 0.08, y, z, 0.08, 0.72, d - 0.08, MAT.blackMetal, 0);
+  // Chair tucked in front
+  mb.boxB(x, y + 0.44, z + 0.48, 0.50, 0.08, 0.46, MAT.fabricTaupe, 0);
+  mb.boxB(x, y + 0.52, z + 0.68, 0.50, 0.42, 0.07, MAT.fabricTaupe, 0);
+  mb.cyl(x, y, z + 0.48, 0.04, 0.22, 0.44, 8, MAT.chrome);
+  // Laptop
+  mb.boxB(x - 0.15, y + 0.78, z - 0.02, 0.38, 0.02, 0.26, MAT.chrome, 0);
+  mb.boxB(x - 0.15, y + 0.80, z - 0.14, 0.38, 0.24, 0.02, MAT.blackMetal, 0);
+}
+
+function addBathtub(mb, x, y, z, alongX = true) {
+  const bw = alongX ? 1.85 : 0.88;
+  const bd = alongX ? 0.88 : 1.85;
+  mb.boxB(x, y, z, bw, 0.62, bd, MAT.ceramic, 0);
+  mb.boxB(x, y + 0.56, z, bw - 0.18, 0.08, bd - 0.18, MAT.pool, 0.5);
+  mb.cyl(x + (alongX ? bw / 2 - 0.15 : 0), y, z + (alongX ? 0 : bd / 2 - 0.15), 0.03, 0.04, 0.86, 8, MAT.gold);
+}
+
+function addVanity(mb, x, y, z, w = 1.6, doubleSink = false, lightOn = true) {
+  mb.boxB(x, y, z, w, 0.78, 0.56, MAT.woodDark, 0);
+  mb.boxB(x, y + 0.78, z, w + 0.06, 0.07, 0.60, MAT.marble, 0.5);
+  if (doubleSink) {
+    mb.cyl(x - w * 0.25, y + 0.85, z, 0.22, 0.18, 0.11, 14, MAT.ceramic);
+    mb.cyl(x + w * 0.25, y + 0.85, z, 0.22, 0.18, 0.11, 14, MAT.ceramic);
+  } else {
+    mb.cyl(x, y + 0.85, z, 0.24, 0.20, 0.11, 14, MAT.ceramic);
+  }
+  // Backlit LED mirror
+  if (lightOn) mb.boxB(x, y + 1.12, z - 0.28, w * 0.9, 1.06, 0.03, MAT.mirrorGlow, 0);
+  mb.boxB(x, y + 1.17, z - 0.26, w * 0.82, 0.96, 0.03, MAT.mirror, 0);
+}
+
+function addDiningSet(mb, x, y, z, w = 2.4, d = 1.1, chairs = 6) {
+  mb.boxB(x, y + 0.74, z, w, 0.07, d, MAT.marble, 0.4);
+  mb.cyl(x - w * 0.28, y, z, 0.16, 0.22, 0.74, 12, MAT.bronze);
+  mb.cyl(x + w * 0.28, y, z, 0.16, 0.22, 0.74, 12, MAT.bronze);
+  const side = Math.floor(chairs / 2);
+  for (let i = 0; i < side; i++) {
+    const cx = x + (side === 1 ? 0 : lerp(-w * 0.34, w * 0.34, i / (side - 1)));
+    for (const sgn of [-1, 1]) {
+      const cz = z + sgn * (d / 2 + 0.32);
+      mb.boxB(cx, y + 0.44, cz, 0.44, 0.07, 0.42, MAT.fabricCamel, 0);
+      mb.boxB(cx, y, cz, 0.06, 0.44, 0.06, MAT.blackMetal, 0);
+      mb.boxB(cx, y + 0.50, cz + sgn * 0.18, 0.44, 0.42, 0.06, MAT.fabricCamel, 0);
+    }
+  }
+}
+
+/* ==========================================================================
+   7. BUILD EXTERIOR HILTON TOWER (Per-floor meshes for Explode & Cutaway!)
+   ========================================================================== */
+const FLOOR_H = 1.65;
+const PODIUM_H = 6.4;
+
+function floorBaseY(f) {
+  if (f === 1) return 0;
+  if (f === 2) return 3.3;
+  return PODIUM_H + (f - 3) * FLOOR_H;
+}
+function floorHeight(f) {
+  if (f === 1) return 3.3;
+  if (f === 2) return 3.1;
+  return FLOOR_H;
+}
+function floorFootprint(f) {
+  if (f <= 2) return { w: 26.0, d: 18.0 };
+  if (f <= 14) return { w: 19.6, d: 10.8 };
+  if (f <= 18) return { w: 18.0, d: 10.2 };
+  if (f === 19) return { w: 16.4, d: 9.6 };
+  if (f === 20) return { w: 15.6, d: 9.2 };
+  return { w: 16.4, d: 9.8 };
+}
+
+const sceneEnv = (() => {
+  const mb = new MeshBuilder();
+  // Extended city ground plane
+  mb.box(0, -0.35, 0, 260, 0.6, 260, MAT.groundExt, 0.05);
+  // Landscaped Hilton plaza
+  mb.boxB(0, -0.05, 2, 56, 0.16, 48, MAT.plaza, 0.12);
+  // Front drop-off circular road loop
+  mb.boxB(0, 0.05, 19, 64, 0.08, 7.2, MAT.road, 0);
+  for (let i = -24; i <= 24; i += 6) mb.boxB(i, 0.12, 19, 2.5, 0.02, 0.18, MAT.roadLine, 0);
+  // Reflecting fountain pool in courtyard
+  mb.cyl(0, 0.10, 14.0, 3.6, 3.8, 0.45, 24, MAT.travertine);
+  mb.cyl(0, 0.25, 14.0, 3.25, 3.25, 0.26, 24, MAT.pool);
+  mb.cyl(0, 0.42, 14.0, 0.28, 0.55, 1.35, 12, MAT.gold);
+  // Lawns & trees
+  for (const sgn of [-1, 1]) {
+    mb.boxB(sgn * 18.5, 0.08, 6.5, 12.0, 0.18, 16.0, MAT.grass, 0);
+    mb.boxB(sgn * 14.5, 0.08, -11.0, 16.0, 0.18, 10.0, MAT.grass, 0);
+    for (let z = 0; z <= 12; z += 4.2) {
+      addTree(mb, sgn * 16.0, 0.24, z, 1.15, true);
+      addTree(mb, sgn * 21.5, 0.24, z + 1.5, 1.0, false);
+    }
+    for (let x = 8; x <= 20; x += 6) addTree(mb, sgn * x, 0.24, -12, 1.25, false);
+    // Warm plaza bollard lights
+    for (const z of [10.5, 12.5, 14.5]) {
+      mb.cyl(sgn * 5.8, 0.10, z, 0.08, 0.08, 0.85, 8, MAT.blackMetal);
+      mb.cyl(sgn * 5.8, 0.94, z, 0.10, 0.10, 0.22, 8, MAT.lampGlow);
+    }
+  }
+  // Tasteful surrounding Tashkent City skyline silhouette blocks
+  const skyline = [
+    [-38, -28, 14, 24, 12], [-22, -38, 12, 31, 11], [20, -36, 15, 28, 12],
+    [40, -26, 13, 21, 13], [-44, 2, 11, 16, 14], [46, 5, 12, 19, 13],
+    [-36, 36, 14, 15, 10], [36, 38, 15, 17, 11], [0, -48, 18, 22, 12],
+    [-58, -14, 14, 14, 12], [58, -18, 16, 26, 12], [-18, 46, 13, 12, 10]
+  ];
+  skyline.forEach(([x, z, w, h, d]) => {
+    mb.boxB(x, -0.1, z, w, h, d, MAT.cityBldg, 0.16);
+    mb.boxB(x, h - 0.1, z, w + 0.3, 0.35, d + 0.3, MAT.travertineDark, 0);
+  });
+  return mb.upload();
+})();
+
+/* Build each floor (1..21) as its own exterior mesh + floor-plan cutaway mesh */
+const floors = [];
+for (let f = 1; f <= TOTAL_FLOORS; f++) {
+  const y0 = floorBaseY(f);
+  const h = floorHeight(f);
+  const { w, d } = floorFootprint(f);
+  const mb = new MeshBuilder();
+
+  if (f === 1) {
+    // Ground floor podium + grand porte-cochere canopy
+    mb.boxB(0, 0, 0, w + 0.8, 0.32, d + 0.8, MAT.travertineDark, 0.18);
+    mb.boxB(0, 0.32, 0, w - 0.8, h - 0.48, d - 0.8, MAT.glassTower, 0.25);
+    // Warm lobby glow core behind front glass
+    mb.boxB(0, 0.32, 0, w - 2.6, h - 0.7, d - 2.6, MAT.marble, 0.2);
+    // Travertine piers along front & back
+    for (let x = -w / 2 + 1.0; x <= w / 2 - 1.0; x += 4.0) {
+      mb.boxB(x, 0.32, d / 2 - 0.25, 0.85, h - 0.32, 0.7, MAT.travertine, 0.25);
+      mb.boxB(x, 0.32, -d / 2 + 0.25, 0.85, h - 0.32, 0.7, MAT.travertine, 0.25);
+    }
+    // Grand overhanging front arrival canopy
+    mb.boxB(0, 3.05, d / 2 + 2.6, 13.8, 0.48, 5.4, MAT.travertine, 0.2);
+    mb.boxB(0, 2.98, d / 2 + 2.6, 13.2, 0.12, 4.8, MAT.ledStrip, 0);
+    mb.boxB(-5.6, 0, d / 2 + 4.4, 0.72, 3.1, 0.72, MAT.bronze, 0);
+    mb.boxB(5.6, 0, d / 2 + 4.4, 0.72, 3.1, 0.72, MAT.bronze, 0);
+    // Glowing Hilton canopy sign
+    mb.signPanel(0, 3.29, d / 2 + 5.32, 4.4, 0.9, 'z+', MAT.hiltonSign);
+    // Slab cap
+    mb.boxB(0, h - 0.24, 0, w + 0.5, 0.32, d + 0.5, MAT.travertine, 0.2);
+  } else if (f === 2) {
+    // Upper podium ballroom/conference floor
+    mb.boxB(0, 0, 0, w, h - 0.25, d, MAT.travertine, 0.22);
+    mb.boxB(0, 0.28, d / 2 + 0.02, w - 3.0, h - 0.85, 0.18, MAT.glassTower, 0.25);
+    mb.boxB(0, 0.28, -d / 2 - 0.02, w - 3.0, h - 0.85, 0.18, MAT.glassTower, 0.25);
+    // Sculpted bronze vertical fins
+    for (let x = -w / 2 + 1.4; x <= w / 2 - 1.4; x += 2.4) {
+      mb.boxB(x, 0, d / 2 + 0.14, 0.18, h, 0.36, MAT.bronze, 0);
+      mb.boxB(x, 0, -d / 2 - 0.14, 0.18, h, 0.36, MAT.bronze, 0);
+    }
+    mb.boxB(0, h - 0.28, 0, w + 0.7, 0.34, d + 0.7, MAT.travertine, 0.2);
+    mb.boxB(0, h + 0.04, 0, w + 0.85, 0.14, d + 0.85, MAT.bronze, 0);
+  } else if (f >= 3 && f <= 19) {
+    // Iconic sleek Hilton tower floor with sculpted travertine slabs, corner loggias & glass curtain wall
+    mb.boxB(0, 0, 0, w, h - 0.18, d, MAT.glassTower, 0.26);
+    // Horizontal floor slab edge
+    const overhang = (f % 4 === 0) ? 0.56 : 0.36;
+    mb.boxB(0, h - 0.20, 0, w + overhang, 0.22, d + overhang, MAT.travertine, 0.22);
+    // Sculpted vertical corner accent columns + subtle LED strip
+    for (const sx of [-1, 1]) {
+      for (const sz of [-1, 1]) {
+        mb.boxB(sx * (w / 2 - 0.2), 0, sz * (d / 2 - 0.2), 0.72, h, 0.72, MAT.travertine, 0.2);
+        mb.boxB(sx * (w / 2 + 0.02), 0, sz * (d / 2 + 0.02), 0.10, h, 0.10, MAT.ledStrip, 0);
+      }
+      // Side architectural bronze ribs
+      mb.boxB(sx * (w / 2 + 0.14), 0, 0, 0.24, h, 2.2, MAT.bronze, 0);
+    }
+    // Center vertical bay framing
+    mb.boxB(0, 0, d / 2 + 0.08, 0.24, h, 0.24, MAT.bronze, 0);
+    mb.boxB(0, 0, -d / 2 - 0.08, 0.24, h, 0.24, MAT.bronze, 0);
+    // Floor 19 Presidential wrap-around terrace balcony railing
+    if (f === 19) {
+      mb.boxB(0, 0.04, 0, w + 1.4, 0.18, d + 1.4, MAT.roofDeck, 0.2);
+      mb.boxB(0, 0.22, d / 2 + 0.66, w + 1.4, 0.58, 0.08, MAT.glassRail, 0);
+      mb.boxB(0, 0.22, -d / 2 - 0.66, w + 1.4, 0.58, 0.08, MAT.glassRail, 0);
+      mb.boxB(w / 2 + 0.66, 0.22, 0, 0.08, 0.58, d + 1.4, MAT.glassRail, 0);
+      mb.boxB(-w / 2 - 0.66, 0.22, 0, 0.08, 0.58, d + 1.4, MAT.glassRail, 0);
+    }
+  } else if (f === 20) {
+    // Sleek bronze louver spa/mechanical band
+    mb.boxB(0, 0, 0, w, h, d, MAT.wallSlate, 0.2);
+    for (let y = 0.2; y < h; y += 0.35) {
+      mb.boxB(0, y, 0, w + 0.25, 0.10, d + 0.25, MAT.bronze, 0);
+    }
+    mb.boxB(0, h - 0.16, 0, w + 1.2, 0.24, d + 1.2, MAT.travertine, 0.2);
+  } else {
+    // Floor 21: Sky Bar, Rooftop Infinity Pool & Iconic Hilton Crown!
+    mb.boxB(0, 0, 0, w, 0.24, d, MAT.roofDeck, 0.22);
+    // Glass parapet railings
+    mb.boxB(0, 0.24, d / 2 - 0.1, w, 0.72, 0.08, MAT.glassRail, 0);
+    mb.boxB(0, 0.24, -d / 2 + 0.1, w, 0.72, 0.08, MAT.glassRail, 0);
+    mb.boxB(w / 2 - 0.1, 0.24, 0, 0.08, 0.72, d, MAT.glassRail, 0);
+    mb.boxB(-w / 2 + 0.1, 0.24, 0, 0.08, 0.72, d, MAT.glassRail, 0);
+    // Glowing rooftop Infinity Pool
+    mb.boxB(3.0, 0.24, 0.2, 7.6, 0.32, 4.8, MAT.marble, 0.3);
+    mb.boxB(3.0, 0.44, 0.2, 7.0, 0.16, 4.2, MAT.pool, 0.4);
+    // Poolside loungers
+    for (let i = 0; i < 3; i++) {
+      mb.boxB(1.0 + i * 2.0, 0.24, 3.6, 0.9, 0.26, 1.8, MAT.fabricWhite, 0);
+      mb.boxB(1.0 + i * 2.0, 0.48, 3.1, 0.9, 0.22, 0.5, MAT.cushionGold, 0);
+    }
+    // Sky Bar pavilion & pergola
+    mb.boxB(-4.3, 0.24, 0, 5.4, 2.35, 6.2, MAT.glassClear, 0);
+    mb.boxB(-4.3, 2.55, 0, 6.4, 0.36, 7.2, MAT.travertine, 0.2);
+    mb.boxB(-4.3, 2.48, 0, 5.8, 0.10, 6.6, MAT.ledStrip, 0);
+    mb.boxB(-3.4, 0.24, -1.0, 2.8, 0.9, 1.1, MAT.gold, 0);
+    // Crown fascia fin + glowing Hilton logos front & back!
+    mb.boxB(0, 2.95, 0, w - 0.6, 2.25, 1.6, MAT.wallSlate, 0.2);
+    mb.boxB(0, 5.18, 0, w + 0.2, 0.18, 2.0, MAT.ledStrip, 0);
+    mb.signPanel(0, 4.05, 0.84, 7.6, 1.75, 'z+', MAT.hiltonSign);
+    mb.signPanel(0, 4.05, -0.84, 7.6, 1.75, 'z-', MAT.hiltonSign);
+    // Subtle rooftop architectural mast
+    mb.cyl(0, 5.3, 0, 0.08, 0.22, 2.8, 8, MAT.gold);
+  }
+
+  floors.push({
+    floor: f,
+    yBase: y0,
+    h,
+    w, d,
+    info: getFloorInfo(f),
+    extMesh: mb.upload(),
+    cutMesh: null,
+    cutRooms: [],
+    offsetY: 0,
+    targetOffsetY: 0
+  });
+}
+
+/* ==========================================================================
+   8. FLOOR CUTAWAY ARCHITECTURAL PLAN BUILDER (Per floor on demand)
+   ========================================================================== */
+function buildFloorCutaway(floorObj) {
+  if (floorObj.cutMesh) return;
+  const f = floorObj.floor;
+  const { w, d } = floorObj;
+  const mb = new MeshBuilder();
+  const rooms = [];
+  const wallH = 1.95;
+
+  // Solid base slab & dark cutaway edge
+  mb.boxB(0, -0.22, 0, w + 0.3, 0.24, d + 0.3, MAT.wallCut, 0);
+  mb.boxB(0, 0.02, 0, w, 0.06, d, MAT.carpet, 0.4);
+
+  // Exterior perimeter walls (low glass on front so inside is clearly visible)
+  mb.boxB(0, 0.05, -d / 2 + 0.12, w, wallH, 0.22, MAT.wallCream, 0.2);
+  mb.boxB(-w / 2 + 0.12, 0.05, 0, 0.22, wallH, d, MAT.wallCream, 0.2);
+  mb.boxB(w / 2 - 0.12, 0.05, 0, 0.22, wallH, d, MAT.wallCream, 0.2);
+  mb.boxB(0, 0.05, d / 2 - 0.08, w, 0.55, 0.14, MAT.glassClear, 0);
+
+  if (f === 1 || f === 2) {
+    // Grand Atrium Lobby floor plan
+    mb.boxB(0, 0.05, 0, w - 0.5, 0.06, d - 0.5, MAT.marble, 0.25);
+    mb.boxB(0, 0.12, -3.5, 6.2, 1.05, 1.6, MAT.woodDark, 0);
+    mb.boxB(0, 1.17, -3.5, 6.4, 0.08, 1.75, MAT.gold, 0);
+    // Elevator core
+    mb.boxB(-8.5, 0.1, -5.0, 4.2, wallH, 4.0, MAT.wallSlate, 0);
+    mb.boxB(8.5, 0.1, -5.0, 4.2, wallH, 4.0, MAT.wallSlate, 0);
+    // Lounge seating clusters
+    for (const sx of [-5.5, 5.5]) {
+      addSofa(mb, sx, 0.1, 2.5, 3.0, 1.0, MAT.fabricCharcoal, 'z+');
+      addCoffeeTable(mb, sx, 0.1, 4.1, 0.75, true);
+      addPlant(mb, sx * 1.65, 0.1, 5.0, 1.4);
+    }
+    // Chandelier ring
+    mb.cyl(0, 2.3, 0.8, 2.8, 2.8, 0.22, 20, MAT.goldGlow);
+    rooms.push({ roomId: 'lobby', label: 'Bosh Atrium va Resepshen', min: [-w/2, 0, -d/2], max: [w/2, 2.4, d/2] });
+  } else if (f === 21) {
+    // Sky Bar & Pool cutaway plan
+    mb.boxB(0, 0.05, 0, w - 0.4, 0.08, d - 0.4, MAT.roofDeck, 0.25);
+    mb.boxB(3.0, 0.10, 0.2, 7.6, 0.28, 4.8, MAT.marble, 0.3);
+    mb.boxB(3.0, 0.28, 0.2, 7.0, 0.16, 4.2, MAT.pool, 0.4);
+    for (let i = 0; i < 3; i++) {
+      mb.boxB(1.0 + i * 2.0, 0.12, 3.4, 0.9, 0.26, 1.8, MAT.fabricWhite, 0);
+      mb.boxB(1.0 + i * 2.0, 0.34, 2.9, 0.9, 0.22, 0.5, MAT.cushionGold, 0);
+    }
+    mb.boxB(-4.3, 0.12, -0.5, 3.8, 1.0, 1.4, MAT.gold, 0);
+    addArmchair(mb, -4.8, 0.12, 2.0, MAT.fabricCamel);
+    addArmchair(mb, -3.2, 0.12, 2.0, MAT.fabricCamel);
+    rooms.push({ roomId: 'skybar', label: 'Sky Bar & Infiniti Hovuz', min: [-w/2, 0, -d/2], max: [w/2, 2.4, d/2] });
+  } else if (f === 19) {
+    // Full-floor Presidential Suite
+    mb.boxB(0, 0.05, 0, w - 0.4, 0.06, d - 0.4, MAT.parquet, 0.32);
+    mb.boxB(0, 0.08, 0, 2.6, wallH, 0.2, MAT.wallCream, 0);
+    mb.boxB(-3.4, 0.08, 0, 0.2, wallH, d - 0.6, MAT.wallCream, 0);
+    mb.boxB(3.4, 0.08, 0, 0.2, wallH, d - 0.6, MAT.wallCream, 0);
+    // Master bed
+    addBed(mb, -5.8, 0.1, -1.6, 2.3, 2.2, false, MAT.cushionGold);
+    addNightstand(mb, -7.3, 0.1, -2.2, true, true);
+    addNightstand(mb, -4.3, 0.1, -2.2, true, true);
+    // Grand living salon
+    addSofa(mb, 0, 0.1, -2.2, 3.2, 1.0, MAT.fabricCharcoal, 'z+');
+    addCoffeeTable(mb, 0, 0.1, -0.6, 0.72, true);
+    addDiningSet(mb, 0, 0.1, 2.4, 3.0, 1.2, 6);
+    // Spa bathroom
+    mb.boxB(5.8, 0.07, 0, 4.4, 0.06, d - 0.6, MAT.marble, 0.3);
+    addBathtub(mb, 6.2, 0.12, -2.2, true);
+    addVanity(mb, 6.0, 0.12, 2.6, 2.0, true, true);
+    rooms.push({ roomId: 'presidential', label: 'Prezident Lyuksi (195 m²)', min: [-w/2, 0, -d/2], max: [w/2, 2.2, d/2] });
+  } else {
+    // Central corridor + rooms on north & south sides
+    const corrD = 2.0;
+    const roomD = (d - corrD) / 2 - 0.22;
+    const numCols = f <= 10 ? 3 : 2;
+    const cellW = (w - 0.44) / numCols;
+
+    // Central elevator core accent
+    mb.boxB(0, 0.05, 0, w - 0.4, 0.05, corrD, MAT.carpet, 0.5);
+    mb.boxB(0, 0.08, 0, 2.4, 0.04, 1.4, MAT.gold, 0);
+
+    // Partition walls & furnished rooms
+    for (const side of [-1, 1]) {
+      const zCenter = side * (corrD / 2 + roomD / 2);
+      // Corridor wall
+      mb.boxB(0, 0.06, side * (corrD / 2), w - 0.4, wallH * 0.75, 0.14, MAT.wallCream, 0.2);
+
+      for (let c = 0; c < numCols; c++) {
+        const cx = -w / 2 + 0.22 + cellW * (c + 0.5);
+        if (c > 0) {
+          mb.boxB(cx - cellW / 2, 0.06, zCenter, 0.16, wallH * 0.85, roomD, MAT.wallCream, 0.2);
+        }
+        // Pick room type for this cell
+        let rId = 'king';
+        if (f <= 10) rId = (c === 1) ? 'twin' : 'king';
+        else if (f <= 14) rId = (c === 0) ? 'corner_suite' : 'executive';
+        else rId = (c === 0) ? 'corner_suite' : 'suite_one';
+        const rInfo = ROOM_MAP[rId];
+
+        // Parquet floor per room
+        mb.boxB(cx, 0.07, zCenter, cellW - 0.22, 0.04, roomD - 0.18, rId === 'corner_suite' ? MAT.marble : MAT.parquet, 0.35);
+
+        // Furnish room inside cutaway
+        if (rId === 'twin') {
+          addBed(mb, cx - 1.05, 0.11, zCenter - side * 0.4, 1.15, 2.0, false, MAT.fabricSage);
+          addBed(mb, cx + 1.05, 0.11, zCenter - side * 0.4, 1.15, 2.0, false, MAT.fabricSage);
+          addNightstand(mb, cx, 0.11, zCenter - side * 1.1, true, true);
+        } else if (rId === 'suite_one' || rId === 'corner_suite') {
+          addBed(mb, cx - cellW * 0.22, 0.11, zCenter, 1.9, 2.1, false, MAT.cushionGold);
+          addSofa(mb, cx + cellW * 0.22, 0.11, zCenter - side * 0.4, 2.0, 0.86, MAT.sofaGreen, side > 0 ? 'z-' : 'z+');
+          addCoffeeTable(mb, cx + cellW * 0.22, 0.11, zCenter + side * 0.6, 0.48, true);
+          addBathtub(mb, cx + cellW * 0.36, 0.11, zCenter - side * 1.25, true);
+        } else {
+          addBed(mb, cx - 0.4, 0.11, zCenter, 1.9, 2.1, false, MAT.fabricTaupe);
+          addNightstand(mb, cx - 1.65, 0.11, zCenter - 0.6, true, true);
+          addArmchair(mb, cx + 1.55, 0.11, zCenter + 0.2, MAT.fabricCamel);
+          addBathtub(mb, cx + 1.75, 0.11, zCenter - side * 1.15, false);
+        }
+
+        rooms.push({
+          roomId: rId,
+          label: `${rInfo.uzName} — $${rInfo.price}/kecha`,
+          min: [cx - cellW/2 + 0.1, 0, zCenter - roomD/2 + 0.1],
+          max: [cx + cellW/2 - 0.1, 1.9, zCenter + roomD/2 - 0.1]
+        });
+      }
+    }
+  }
+
+  floorObj.cutMesh = mb.upload();
+  floorObj.cutRooms = rooms;
+}
+
+/* ==========================================================================
+   9. DETAILED 3D ROOM INTERIOR DIORAMA BUILDER
+   ========================================================================== */
+let roomMesh = null;
+let roomCurtainMesh = null;
+let roomCityMesh = null;
+
+function buildRoomSkyline() {
+  if (roomCityMesh) return;
+  const mb = new MeshBuilder();
+  // Distant Tashkent horizon ground plane so city towers sit firmly grounded
+  mb.box(0, -16.4, -22, 240, 0.8, 220, MAT.groundExt, 0.04);
+  const towers = [
+    [-26, -24, 9, 28, 8], [-12, -28, 10, 34, 9], [4, -30, 12, 26, 9],
+    [20, -26, 11, 32, 9], [34, -20, 10, 22, 8], [-34, -12, 9, 20, 10],
+    [32, -4, 9, 18, 8], [-22, -42, 14, 42, 10], [14, -44, 15, 38, 10],
+    [-46, -28, 12, 26, 10], [46, -28, 13, 24, 10]
+  ];
+  towers.forEach(([x, z, w, h, d]) => {
+    mb.boxB(x, -16, z, w, h, d, MAT.cityBldg, 0.15);
+    mb.boxB(x, h - 16, z, w + 0.3, 0.35, d + 0.3, MAT.travertineDark, 0);
+  });
+  roomCityMesh = mb.upload();
+}
+
+function buildCurtainMesh(roomId, openAmt) {
+  disposeMesh(roomCurtainMesh);
+  const r = ROOM_MAP[roomId];
+  if (roomId === 'skybar' || roomId === 'lobby') { roomCurtainMesh = null; return; }
+  const { w, d, h } = r.dim;
+  const mb = new MeshBuilder();
+  const zWin = -d / 2 + 0.34;
+  // Width narrows when curtains open
+  const maxSpan = w * 0.44;
+  const cw = lerp(0.55, maxSpan, 1 - openAmt);
+  const leftX = -w / 2 + cw / 2 + 0.12;
+  const rightX = w / 2 - cw / 2 - 0.12;
+  for (let i = 0; i < 4; i++) {
+    const off = (i - 1.5) * (cw / 4);
+    mb.boxB(leftX + off, 0.08, zWin + (i % 2) * 0.05, cw / 4 + 0.02, h - 0.3, 0.08, MAT.curtain, 0);
+    mb.boxB(rightX - off, 0.08, zWin + (i % 2) * 0.05, cw / 4 + 0.02, h - 0.3, 0.08, MAT.curtain, 0);
+  }
+  if (roomId === 'corner_suite' || roomId === 'presidential') {
+    const xWin = w / 2 - 0.32;
+    const scw = lerp(0.45, (d - 1.4) * 0.48, 1 - openAmt);
+    const zBack = -d / 2 + 0.35 + scw / 2;
+    const zFront = d / 2 - 1.0 - scw / 2;
+    for (let i = 0; i < 3; i++) {
+      const off = (i - 1) * (scw / 3);
+      mb.boxB(xWin - (i % 2) * 0.04, 0.08, zBack + off, 0.08, h - 0.3, scw / 3 + 0.02, MAT.curtain, 0);
+      mb.boxB(xWin - (i % 2) * 0.04, 0.08, zFront - off, 0.08, h - 0.3, scw / 3 + 0.02, MAT.curtain, 0);
+    }
+  }
+  roomCurtainMesh = mb.upload();
+}
+
+function buildRoomInterior(roomId, lightsOn = true) {
+  disposeMesh(roomMesh);
+  buildRoomSkyline();
+  const r = ROOM_MAP[roomId];
+  const { w, d, h } = r.dim;
+  const mb = new MeshBuilder();
+
+  // Architectural base plinth
+  mb.boxB(0, -0.36, 0, w + 0.6, 0.36, d + 0.6, MAT.wallCut, 0);
+
+  if (roomId === 'skybar') {
+    // Rooftop Sky Bar & Infinity Pool full diorama
+    mb.boxB(0, 0, 0, w, 0.12, d, MAT.roofDeck, 0.25);
+    // Infinity edge glass railing back + sides
+    mb.boxB(0, 0.12, -d/2 + 0.08, w, 1.15, 0.08, MAT.glassRail, 0);
+    mb.boxB(-w/2 + 0.08, 0.12, 0, 0.08, 1.15, d, MAT.glassRail, 0);
+    mb.boxB(w/2 - 0.08, 0.12, 0, 0.08, 1.15, d, MAT.glassRail, 0);
+    // Large infinity pool right side
+    mb.boxB(2.2, 0.12, -0.4, 7.6, 0.42, 5.6, MAT.marble, 0.3);
+    mb.boxB(2.2, 0.36, -0.4, 7.0, 0.22, 5.0, MAT.pool, 0.35);
+    // Glowing underwater strip
+    if (lightsOn) mb.boxB(2.2, 0.26, 2.15, 7.0, 0.08, 0.08, MAT.ledStrip, 0);
+    // Poolside loungers
+    for (let i = 0; i < 3; i++) {
+      const lx = -0.2 + i * 2.4;
+      mb.boxB(lx, 0.12, 3.4, 0.96, 0.28, 1.9, MAT.woodWarm, 0);
+      mb.boxB(lx, 0.38, 3.4, 0.88, 0.12, 1.82, MAT.fabricWhite, 0);
+      mb.boxB(lx, 0.46, 2.75, 0.88, 0.24, 0.45, MAT.cushionGold, 0);
+    }
+    // Bar pavilion left side
+    mb.boxB(-4.2, 0.12, -1.2, 4.4, 0.12, 5.6, MAT.marbleDark, 0);
+    mb.boxB(-4.2, 3.2, -1.2, 5.0, 0.34, 6.2, MAT.woodDark, 0);
+    if (lightsOn) mb.boxB(-4.2, 3.12, -1.2, 4.6, 0.08, 5.8, MAT.ledStrip, 0);
+    for (const sx of [-6.3, -2.1]) {
+      for (const sz of [-3.8, 1.4]) mb.boxB(sx, 0.12, sz, 0.22, 3.1, 0.22, MAT.blackMetal, 0);
+    }
+    // Cocktail bar counter
+    mb.boxB(-3.4, 0.12, -1.2, 1.0, 1.12, 3.8, MAT.marble, 0.4);
+    mb.boxB(-2.86, 1.24, -1.2, 0.28, 0.08, 3.9, MAT.gold, 0);
+    // Bar stools
+    for (let i = 0; i < 4; i++) {
+      mb.cyl(-2.3, 0.12, -2.5 + i * 0.9, 0.04, 0.18, 0.78, 8, MAT.gold);
+      mb.cyl(-2.3, 0.90, -2.5 + i * 0.9, 0.22, 0.22, 0.08, 12, MAT.fabricCharcoal);
+    }
+    // Lounge set
+    addSofa(mb, -4.4, 0.12, 3.2, 2.5, 0.92, MAT.fabricCharcoal, 'z-');
+    addCoffeeTable(mb, -4.4, 0.12, 2.0, 0.56, true);
+    addPlant(mb, -6.2, 0.12, 3.6, 1.3);
+    addPlant(mb, 6.2, 0.12, -3.8, 1.2);
+    addFloorLamp(mb, -6.0, 0.12, -3.2, lightsOn);
+    roomMesh = mb.upload();
+    buildCurtainMesh(roomId, 1);
+    return;
+  }
+
+  if (roomId === 'lobby') {
+    // Grand Atrium Lobby Diorama
+    mb.boxB(0, 0, 0, w, 0.12, d, MAT.marble, 0.22);
+    // Rear architectural feature wall with vertical wood slats + Hilton sign
+    mb.boxB(0, 0.12, -d/2 + 0.16, w, h, 0.3, MAT.wallCream, 0.2);
+    for (let x = -w/2 + 0.8; x <= w/2 - 0.8; x += 0.48) {
+      if (Math.abs(x) > 2.4) mb.boxB(x, 0.12, -d/2 + 0.36, 0.14, h - 0.2, 0.12, MAT.woodWarm, 0);
+    }
+    mb.signPanel(0, 2.85, -d/2 + 0.36, 4.2, 1.15, 'z+', MAT.hiltonSign);
+    // Curved reception counter
+    mb.boxB(0, 0.12, -2.2, 5.2, 1.02, 1.1, MAT.woodDark, 0);
+    mb.boxB(0, 1.14, -2.2, 5.4, 0.09, 1.22, MAT.marble, 0.4);
+    mb.boxB(0, 0.18, -1.62, 5.0, 0.08, 0.06, lightsOn ? MAT.ledStrip : MAT.gold, 0);
+    // Side walls with warm glass elevators
+    mb.boxB(-w/2 + 0.14, 0.12, -1.2, 0.26, h, d - 2.4, MAT.travertine, 0.25);
+    mb.boxB(w/2 - 0.14, 0.12, -1.2, 0.26, h, d - 2.4, MAT.glassClear, 0);
+    // Two luxury glass elevator shafts on right side
+    mb.boxB(w/2 - 1.2, 0.12, -2.4, 1.6, h - 0.2, 1.6, MAT.glassClear, 0);
+    mb.boxB(w/2 - 1.2, 1.2, -2.4, 1.35, 2.0, 1.35, MAT.gold, 0);
+    // Seating lounges
+    addSofa(mb, -3.6, 0.12, 1.8, 2.8, 0.96, MAT.fabricCharcoal, 'z+');
+    addSofa(mb, 3.2, 0.12, 1.8, 2.8, 0.96, MAT.sofaGreen, 'z+');
+    addArmchair(mb, -3.6, 0.12, 3.6, MAT.fabricCamel);
+    addArmchair(mb, 3.2, 0.12, 3.6, MAT.fabricCamel);
+    addCoffeeTable(mb, -3.6, 0.12, 2.9, 0.62, true);
+    addCoffeeTable(mb, 3.2, 0.12, 2.9, 0.62, true);
+    mb.boxB(-3.6, 0.13, 2.6, 3.6, 0.03, 2.8, MAT.rug, 0);
+    mb.boxB(3.2, 0.13, 2.6, 3.6, 0.03, 2.8, MAT.rug, 0);
+    // Grand suspended golden chandelier rings
+    mb.cyl(0, 3.55, 0.8, 2.3, 2.3, 0.16, 24, lightsOn ? MAT.goldGlow : MAT.gold);
+    mb.cyl(0, 3.15, 0.8, 1.5, 1.5, 0.14, 24, lightsOn ? MAT.goldGlow : MAT.gold);
+    mb.cyl(0, 2.80, 0.8, 0.8, 0.8, 0.12, 20, lightsOn ? MAT.lampGlow : MAT.gold);
+    addPlant(mb, -6.0, 0.12, -3.2, 1.6);
+    addPlant(mb, 5.2, 0.12, 3.6, 1.5);
+    addPlant(mb, -6.0, 0.12, 3.6, 1.4);
+    roomMesh = mb.upload();
+    buildCurtainMesh(roomId, 1);
+    return;
+  }
+
+  /* ---- Guest Rooms & Suites Common Shell ---- */
+  const floorMat = (roomId === 'corner_suite' || roomId === 'presidential') ? MAT.parquet : MAT.carpet;
+  mb.boxB(0, 0, 0, w, 0.10, d, floorMat, 0.35);
+
+  // Back panoramic floor-to-ceiling window wall (z = -d/2)
+  mb.boxB(0, 0.10, -d/2 + 0.08, w, 0.16, 0.24, MAT.woodDark, 0);
+  mb.boxB(0, h - 0.18, -d/2 + 0.08, w, 0.22, 0.26, MAT.wallCream, 0);
+  mb.boxB(0, 0.26, -d/2 + 0.06, w - 0.2, h - 0.44, 0.06, MAT.glassClear, 0);
+  // Window mullions
+  const bays = Math.max(3, Math.round(w / 2.6));
+  for (let i = 0; i <= bays; i++) {
+    const mx = lerp(-w/2 + 0.1, w/2 - 0.1, i / bays);
+    mb.boxB(mx, 0.10, -d/2 + 0.08, 0.12, h - 0.1, 0.18, MAT.blackMetal, 0);
+  }
+  // Ceiling cove lighting bar above window
+  if (lightsOn) mb.boxB(0, h - 0.24, -d/2 + 0.42, w - 0.4, 0.05, 0.08, MAT.ledStrip, 0);
+
+  // Left wall (solid)
+  mb.boxB(-w/2 + 0.12, 0.10, 0, 0.24, h, d, MAT.wallCream, 0.25);
+  // Right wall (solid or panoramic glass for Corner Suite!)
+  if (roomId === 'corner_suite' || roomId === 'presidential') {
+    mb.boxB(w/2 - 0.08, 0.26, -0.4, 0.06, h - 0.44, d - 1.2, MAT.glassClear, 0);
+    for (let i = 0; i <= 3; i++) {
+      mb.boxB(w/2 - 0.08, 0.10, lerp(-d/2 + 0.2, d/2 - 0.8, i/3), 0.16, h - 0.1, 0.12, MAT.blackMetal, 0);
+    }
+    mb.boxB(w/2 - 0.08, h - 0.18, 0, 0.24, 0.22, d, MAT.wallCream, 0);
+  } else {
+    mb.boxB(w/2 - 0.12, 0.10, 0, 0.24, h, d, MAT.wallCream, 0.25);
+  }
+  // Baseboards
+  mb.boxB(-w/2 + 0.25, 0.10, 0, 0.04, 0.12, d, MAT.woodDark, 0);
+
+  // Subtle recessed light bar tucked cleanly along the back window header only (no floating mid-air bar)
+  if (lightsOn && (roomId === 'suite_one' || roomId === 'corner_suite' || roomId === 'presidential')) {
+    mb.boxB(0, h - 0.24, -d/2 + 0.18, w * 0.88, 0.05, 0.06, MAT.ledStrip, 0);
+  }
+
+  /* ---- Room-specific Interiors ---- */
+  if (roomId === 'king' || roomId === 'twin' || roomId === 'executive') {
+    const isExec = roomId === 'executive';
+    const bathX = w/2 - 1.35;
+    const bathZ = d/2 - 1.2;
+    // Marble bathroom floor zone (front-right corner)
+    mb.boxB(bathX, 0.08, bathZ, 2.5, 0.05, 2.2, MAT.marble, 0.3);
+    // Low/glass partition between bedroom and bathroom
+    mb.boxB(bathX - 1.25, 0.10, bathZ, 0.10, h * 0.72, 2.2, MAT.glassClear, 0);
+    mb.boxB(bathX - 1.25, 0.10, bathZ, 0.12, h * 0.72, 0.12, MAT.blackMetal, 0);
+    addVanity(mb, w/2 - 0.56, 0.12, bathZ + 0.15, 1.3, false, lightsOn);
+    if (isExec) addBathtub(mb, bathX, 0.12, bathZ - 0.65, true);
+    else {
+      mb.boxB(bathX + 0.4, 0.12, bathZ - 0.75, 1.2, 0.08, 0.85, MAT.marbleDark, 0);
+      mb.cyl(bathX + 0.9, 1.8, bathZ - 0.75, 0.12, 0.14, 0.05, 10, MAT.chrome);
+    }
+
+    // Slatted wooden feature headboard wall on LEFT
+    const bedZ = -0.35;
+    for (let z = bedZ - 1.5; z <= bedZ + 1.5; z += 0.3) {
+      mb.boxB(-w/2 + 0.28, 0.10, z, 0.06, h - 0.2, 0.12, MAT.woodWarm, 0);
+    }
+    mb.boxB(-w/2 + 0.32, 1.55, bedZ, 0.08, 1.05, 1.45, MAT.art, 0);
+
+    // Woven rug under bed
+    mb.boxB(-w/2 + 1.7, 0.11, bedZ, 3.0, 0.03, 3.2, MAT.rug, 0);
+
+    if (roomId === 'twin') {
+      addBed(mb, -w/2 + 1.35, 0.11, bedZ - 0.85, 1.15, 2.05, true, MAT.fabricSage);
+      addBed(mb, -w/2 + 1.35, 0.11, bedZ + 0.85, 1.15, 2.05, true, MAT.fabricSage);
+      addNightstand(mb, -w/2 + 0.65, 0.11, bedZ, true, lightsOn);
+    } else {
+      addBed(mb, -w/2 + 1.42, 0.11, bedZ, isExec ? 2.1 : 1.95, 2.15, true, isExec ? MAT.cushionGold : MAT.fabricTaupe);
+      addNightstand(mb, -w/2 + 0.62, 0.11, bedZ - 1.42, true, lightsOn);
+      addNightstand(mb, -w/2 + 0.62, 0.11, bedZ + 1.42, true, lightsOn);
+    }
+
+    // Work desk & TV on right wall (north of bath)
+    addDesk(mb, w/2 - 1.35, 0.11, -1.65, 1.65, 0.62);
+    mb.boxB(w/2 - 0.28, 1.45, -1.55, 0.08, 0.92, 1.55, MAT.tv, 0);
+
+    // Cozy lounge corner near panoramic window
+    addArmchair(mb, 0.35, 0.11, -d/2 + 1.15, MAT.fabricCamel);
+    addCoffeeTable(mb, 1.25, 0.11, -d/2 + 1.2, 0.38, true);
+    addFloorLamp(mb, -0.35, 0.11, -d/2 + 0.9, lightsOn);
+    addPlant(mb, w/2 - 0.72, 0.11, -d/2 + 0.75, 1.05);
+    if (isExec) addSofa(mb, 0.0, 0.11, d/2 - 1.1, 2.0, 0.85, MAT.sofaGreen, 'z-');
+  } else if (roomId === 'suite_one' || roomId === 'corner_suite') {
+    const isCorner = roomId === 'corner_suite';
+    // Living area left + Bedroom center-right + Spa bathroom front-right
+    mb.boxB(-2.2, 0.11, 0.2, 4.2, 0.03, 3.6, MAT.rug, 0);
+    addSofa(mb, -2.6, 0.11, -d/2 + 1.4, 2.9, 0.96, isCorner ? MAT.sofaGreen : MAT.fabricCharcoal, 'z+');
+    addArmchair(mb, -4.1, 0.11, 0.5, MAT.fabricCamel);
+    addArmchair(mb, -1.2, 0.11, 0.6, MAT.fabricLinen);
+    addCoffeeTable(mb, -2.6, 0.11, -0.2, 0.72, true);
+    addFloorLamp(mb, -4.4, 0.11, -d/2 + 0.9, lightsOn);
+    // Art & TV on left wall
+    mb.boxB(-w/2 + 0.28, 1.45, -0.3, 0.08, 1.05, 1.8, MAT.tv, 0);
+    mb.boxB(-w/2 + 0.28, 1.65, 2.0, 0.08, 1.1, 1.2, MAT.art, 0);
+    // Dining table front-left
+    addDiningSet(mb, -2.6, 0.11, 2.2, 1.9, 0.95, 4);
+
+    // Subtle slatted divider wall separating living & sleeping zones + TV facing living room
+    mb.boxB(-0.15, 0.11, -0.8, 0.16, h * 0.78, 2.8, MAT.woodWarm, 0);
+    mb.boxB(-0.27, 1.35, -0.8, 0.08, 0.96, 1.65, MAT.tv, 0);
+
+    // Master Bedroom
+    mb.boxB(2.2, 0.11, -0.4, 3.4, 0.03, 3.2, MAT.rug, 0);
+    addBed(mb, 2.2, 0.11, -d/2 + 1.85, 2.1, 2.15, false, MAT.cushionGold);
+    addNightstand(mb, 0.75, 0.11, -d/2 + 1.25, true, lightsOn);
+    addNightstand(mb, 3.65, 0.11, -d/2 + 1.25, true, lightsOn);
+
+    // Marble Spa Bathroom zone
+    mb.boxB(2.5, 0.09, d/2 - 1.3, 4.2, 0.05, 2.4, MAT.marble, 0.3);
+    if (isCorner) {
+      // Iconic freestanding soaking tub overlooking the panoramic corner window!
+      addBathtub(mb, w/2 - 1.25, 0.13, -d/2 + 2.85, false);
+    } else {
+      addBathtub(mb, 3.8, 0.13, d/2 - 1.1, true);
+    }
+    addVanity(mb, 1.6, 0.13, d/2 - 0.65, 1.8, true, lightsOn);
+    addPlant(mb, w/2 - 0.75, 0.11, -d/2 + 0.85, 1.2);
+    addPlant(mb, -w/2 + 0.8, 0.11, -d/2 + 0.8, 1.15);
+  } else if (roomId === 'presidential') {
+    // Full Presidential Suite multi-zone layout!
+    // Zone 1: Master Bedroom (left)
+    mb.boxB(-4.2, 0.11, -0.8, 4.0, 0.03, 4.0, MAT.rug, 0);
+    addBed(mb, -4.4, 0.11, -d/2 + 2.0, 2.4, 2.3, false, MAT.cushionGold);
+    addNightstand(mb, -5.95, 0.11, -d/2 + 1.3, true, lightsOn);
+    addNightstand(mb, -2.85, 0.11, -d/2 + 1.3, true, lightsOn);
+    mb.boxB(-w/2 + 0.28, 1.6, -1.6, 0.08, 1.3, 1.6, MAT.art, 0);
+    addFloorLamp(mb, -6.1, 0.11, -0.2, lightsOn);
+
+    // Zone 2: Grand Formal Salon & Dining (center)
+    mb.boxB(0.4, 0.11, -1.2, 4.4, 0.03, 3.8, MAT.rug, 0);
+    addSofa(mb, 0.4, 0.11, -d/2 + 1.4, 3.3, 1.0, MAT.fabricCharcoal, 'z+');
+    addArmchair(mb, -1.2, 0.11, -0.3, MAT.fabricCamel);
+    addArmchair(mb, 2.0, 0.11, -0.3, MAT.fabricCamel);
+    addCoffeeTable(mb, 0.4, 0.11, -1.2, 0.82, true);
+    addDiningSet(mb, 0.4, 0.11, 2.3, 3.8, 1.25, 8);
+    // Private bar island
+    mb.boxB(-4.2, 0.11, 2.6, 2.6, 1.02, 0.85, MAT.woodDark, 0);
+    mb.boxB(-4.2, 1.13, 2.6, 2.75, 0.08, 0.96, MAT.marble, 0.4);
+    // Divider screen
+    mb.boxB(-2.1, 0.11, -0.6, 0.16, h * 0.82, 3.6, MAT.gold, 0);
+    // Sleek black Grand Piano & bench (corner of formal salon)
+    mb.boxB(-0.85, 0.76, 1.35, 1.35, 0.18, 1.12, MAT.blackMetal, 0);
+    mb.boxB(-1.12, 0.76, 0.62, 0.86, 0.18, 0.68, MAT.blackMetal, 0);
+    mb.boxB(-0.85, 0.94, 1.72, 1.24, 0.06, 0.24, MAT.fabricWhite, 0);
+    mb.boxB(-1.38, 0.11, 1.72, 0.09, 0.65, 0.09, MAT.blackMetal, 0);
+    mb.boxB(-0.32, 0.11, 1.72, 0.09, 0.65, 0.09, MAT.blackMetal, 0);
+    mb.boxB(-1.12, 0.11, 0.42, 0.09, 0.65, 0.09, MAT.blackMetal, 0);
+    mb.boxB(-0.85, 0.46, 2.22, 0.72, 0.10, 0.34, MAT.woodDark, 0);
+    mb.boxB(-0.85, 0.11, 2.22, 0.08, 0.35, 0.28, MAT.blackMetal, 0);
+    // Private panoramic terrace deck along right edge
+    mb.boxB(w/2 + 1.15, -0.02, -0.4, 2.2, 0.16, d - 1.2, MAT.roofDeck, 0.28);
+    mb.boxB(w/2 + 2.20, 0.14, -0.4, 0.08, 0.95, d - 1.2, MAT.glassRail, 0);
+    mb.boxB(w/2 + 1.15, 0.14, -d/2 + 0.2, 2.2, 0.95, 0.08, MAT.glassRail, 0);
+    mb.boxB(w/2 + 1.15, 0.14, d/2 - 1.0, 2.2, 0.95, 0.08, MAT.glassRail, 0);
+    addArmchair(mb, w/2 + 1.05, 0.14, -1.8, MAT.fabricWhite);
+    addArmchair(mb, w/2 + 1.05, 0.14, 0.6, MAT.fabricWhite);
+    addCoffeeTable(mb, w/2 + 1.05, 0.14, -0.6, 0.38, true);
+
+    // Zone 3: Luxury Spa Bath & Jacuzzi (right)
+    mb.boxB(4.6, 0.09, 0.2, 4.0, 0.05, d - 0.8, MAT.marble, 0.25);
+    mb.boxB(2.6, 0.11, 0.6, 0.12, h * 0.78, 5.4, MAT.glassClear, 0);
+    addBathtub(mb, 5.1, 0.13, -2.0, true);
+    addVanity(mb, 4.8, 0.13, 2.8, 2.4, true, lightsOn);
+    addDesk(mb, 4.5, 0.13, 0.4, 1.7, 0.68);
+    addPlant(mb, w/2 - 0.7, 0.11, -d/2 + 0.85, 1.4);
+    addPlant(mb, -w/2 + 0.8, 0.11, d/2 - 0.85, 1.3);
+    addFloorLamp(mb, 2.2, 0.11, -d/2 + 1.1, lightsOn);
+  }
+
+  roomMesh = mb.upload();
+  buildCurtainMesh(roomId, state.curtainsOpen ? 1 : 0);
+}
+
+/* ==========================================================================
+   10. TIME OF DAY PRESETS & APP STATE
+   ========================================================================== */
+const TOD_PRESETS = {
+  day: {
+    skyTop: hexToRgb('#4f86c2'),
+    skyMid: hexToRgb('#9cc1e3'),
+    skyBot: hexToRgb('#d8e2eb'),
+    sunDir: [0.55, 0.72, 0.42],
+    sunCol: [1.05, 1.00, 0.92],
+    skyAmb: [0.55, 0.64, 0.78],
+    gndAmb: [0.32, 0.30, 0.27],
+    fogCol: hexToRgb('#b6cee3'),
+    fogDens: 0.0046,
+    night: 0.0
+  },
+  sunset: {
+    skyTop: hexToRgb('#2a3a58'),
+    skyMid: hexToRgb('#d67f58'),
+    skyBot: hexToRgb('#35292d'),
+    sunDir: [-0.72, 0.24, -0.52],
+    sunCol: [1.28, 0.76, 0.48],
+    skyAmb: [0.52, 0.44, 0.56],
+    gndAmb: [0.24, 0.19, 0.18],
+    fogCol: hexToRgb('#7a595c'),
+    fogDens: 0.0052,
+    night: 0.52
+  },
+  night: {
+    skyTop: hexToRgb('#090f1a'),
+    skyMid: hexToRgb('#1a2a44'),
+    skyBot: hexToRgb('#0c121b'),
+    sunDir: [0.45, 0.55, 0.65],
+    sunCol: [0.38, 0.48, 0.68],
+    skyAmb: [0.18, 0.23, 0.34],
+    gndAmb: [0.10, 0.10, 0.12],
+    fogCol: hexToRgb('#141f30'),
+    fogDens: 0.0058,
+    night: 1.0
+  }
+};
+
+const state = {
+  mode: 'tower',       // 'tower' | 'exploded' | 'floor' | 'room'
+  tod: 'sunset',       // 'day' | 'sunset' | 'night'
+  selectedFloor: 16,
+  selectedRoomId: 'corner_suite',
+  filter: 'all',
+  autoRotate: true,
+  lightsOn: true,
+  curtainsOpen: true,
+  hoveredHit: null,
+  camPreset: 'overview'
+};
+
+// Camera spring state
+const camScale = () => (window.innerWidth / Math.max(1, window.innerHeight) < 0.85 ? 1.52 : 1.0);
+const cam = {
+  yaw: 0.44, pitch: 0.28, dist: 62 * camScale(), cx: 0, cy: 18.0, cz: 0,
+  tyaw: 0.44, tpitch: 0.28, tdist: 62 * camScale(), tcx: 0, tcy: 18.0, tcz: 0
+};
+
+function setCamTarget(yaw, pitch, dist, cx, cy, cz, snap = false) {
+  cam.tyaw = yaw; cam.tpitch = pitch; cam.tdist = dist;
+  cam.tcx = cx; cam.tcy = cy; cam.tcz = cz;
+  if (snap) {
+    cam.yaw = yaw; cam.pitch = pitch; cam.dist = dist;
+    cam.cx = cx; cam.cy = cy; cam.cz = cz;
+  }
+}
+
+function getEyePos() {
+  const cp = Math.cos(cam.pitch);
+  return [
+    cam.cx + cam.dist * cp * Math.sin(cam.yaw),
+    cam.cy + cam.dist * Math.sin(cam.pitch),
+    cam.cz + cam.dist * cp * Math.cos(cam.yaw)
+  ];
+}
+
+// Smooth interpolated environment
+let env = JSON.parse(JSON.stringify(TOD_PRESETS.sunset));
+
+/* ==========================================================================
+   11. UI RENDERING & EVENTS
+   ========================================================================== */
+const elSidebar = document.getElementById('sidebar');
+const elRoomList = document.getElementById('room-list');
+const elFloorRail = document.getElementById('floor-rail');
+const elFloorList = document.getElementById('floor-list');
+const elDetail = document.getElementById('detail-panel');
+const elHoverTip = document.getElementById('hover-tip');
+const elBackPill = document.getElementById('btn-back-tower');
+const elBackText = document.getElementById('back-pill-text');
+const elHint = document.getElementById('hint-toast');
+const elModal = document.getElementById('booking-modal');
+const elBookingBody = document.getElementById('booking-body');
+
+function renderCatalog() {
+  const filtered = state.filter === 'all' ? ROOM_TYPES : ROOM_TYPES.filter(r => r.category === state.filter);
+  document.getElementById('catalog-count').textContent = `${filtered.length} ta 3D maket mavjud`;
+  elRoomList.innerHTML = filtered.map(r => {
+    const active = state.mode === 'room' && state.selectedRoomId === r.id ? 'active' : '';
+    const priceLabel = r.bookable ? `$${r.price}` : 'Ochiq';
+    return `
+      <button class="room-item ${active}" data-room="${r.id}">
+        <div class="room-title">${r.uzName}</div>
+        <div class="room-price">${priceLabel}</div>
+        <div class="room-meta">
+          <span>${r.area} m² · ${r.floors}</span>
+          <span>3D ko‘rish →</span>
+        </div>
+      </button>`;
+  }).join('');
+  elRoomList.querySelectorAll('.room-item').forEach(btn => {
+    btn.addEventListener('click', () => {
+      openRoomView(btn.dataset.room);
+      if (window.innerWidth <= 860) elSidebar.classList.add('collapsed');
+    });
+  });
+}
+
+function renderFloorRail() {
+  let html = '';
+  for (let f = TOTAL_FLOORS; f >= 1; f--) {
+    const spec = (f === 1 || f === 19 || f === 21) ? 'special' : '';
+    const active = (state.selectedFloor === f && (state.mode === 'floor' || state.mode === 'exploded')) ? 'active' : '';
+    html += `<button class="floor-btn ${spec} ${active}" data-floor="${f}" title="${f}-qavat: ${getFloorInfo(f).label}">${f}</button>`;
+  }
+  elFloorList.innerHTML = html;
+  elFloorList.querySelectorAll('.floor-btn').forEach(btn => {
+    btn.addEventListener('click', () => openFloorView(parseInt(btn.dataset.floor, 10)));
+  });
+}
+
+function renderDetailPanel() {
+  if (state.mode === 'tower' || state.mode === 'exploded') {
+    elDetail.classList.add('hidden');
+    elDetail.classList.remove('with-rail');
+    return;
+  }
+  elDetail.classList.remove('hidden');
+  elDetail.classList.toggle('with-rail', state.mode === 'floor');
+
+  if (state.mode === 'floor') {
+    const fo = floors[state.selectedFloor - 1];
+    const uniqueRooms = [...new Set(fo.info.roomTypes)].map(id => ROOM_MAP[id]);
+    elDetail.innerHTML = `
+      <div>
+        <div class="detail-kicker">${fo.floor}-qavat kesimi</div>
+        <h2 class="detail-title">${fo.info.label}</h2>
+        <p class="detail-desc" style="margin-top:6px">3D qavat ichidagi istalgan xona ustiga bosing yoki quyidagi ro‘yxatdan tanlab, xonaning to‘liq ichki maketiga kiring.</p>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-box"><div class="stat-label">Qavat</div><div class="stat-val">${fo.floor} / ${TOTAL_FLOORS}</div></div>
+        <div class="stat-box"><div class="stat-label">Kenglik</div><div class="stat-val">${Math.round(fo.w * 2)} m</div></div>
+        <div class="stat-box"><div class="stat-label">Xona turi</div><div class="stat-val">${uniqueRooms.length} ta</div></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        ${uniqueRooms.map(r => `
+          <button class="btn-primary" data-enter-room="${r.id}" style="display:flex;justify-content:space-between;align-items:center">
+            <span>${r.uzName}</span>
+            <span style="opacity:0.82;font-weight:600">${r.bookable ? '$' + r.price : 'Kirish'} →</span>
+          </button>
+        `).join('')}
+      </div>
+    `;
+    elDetail.querySelectorAll('[data-enter-room]').forEach(b => {
+      b.addEventListener('click', () => openRoomView(b.dataset.enterRoom));
+    });
+    return;
+  }
+
+  // Room Interior mode
+  const r = ROOM_MAP[state.selectedRoomId];
+  elDetail.innerHTML = `
+    <div>
+      <div class="detail-kicker">${r.name} · ${r.floors}</div>
+      <h2 class="detail-title">${r.uzName}</h2>
+      <p class="detail-desc" style="margin-top:6px">${r.description}</p>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-box"><div class="stat-label">Maydon</div><div class="stat-val">${r.area} m²</div></div>
+      <div class="stat-box"><div class="stat-label">Sig‘im</div><div class="stat-val">${r.guests} kishi</div></div>
+      <div class="stat-box"><div class="stat-label">To‘shak</div><div class="stat-val" style="font-size:11.5px">${r.bed.replace('1 ta ', '')}</div></div>
+    </div>
+    <div class="amenity-list">
+      ${r.amenities.map(a => `<span class="amenity-tag">${a}</span>`).join('')}
+    </div>
+    <div class="room-controls">
+      <button id="btn-toggle-lights" class="toggle-btn ${state.lightsOn ? 'on' : ''}">
+        <span>${state.lightsOn ? '💡' : '○'}</span>
+        <span>Chiroqlar: ${state.lightsOn ? 'Yoniq' : 'O‘chiq'}</span>
+      </button>
+      <button id="btn-toggle-curtains" class="toggle-btn ${state.curtainsOpen ? 'on' : ''}" ${r.category === 'public' ? 'disabled style="opacity:0.45"' : ''}>
+        <span>${state.curtainsOpen ? '🪟' : '▤'}</span>
+        <span>Pardalar: ${state.curtainsOpen ? 'Ochiq' : 'Yopiq'}</span>
+      </button>
+    </div>
+    <div>
+      <div class="detail-kicker" style="margin-bottom:6px">Kamera burchagi</div>
+      <div class="cam-presets">
+        <button class="cam-btn ${state.camPreset === 'overview' ? 'active' : ''}" data-preset="overview">Umumiy</button>
+        <button class="cam-btn ${state.camPreset === 'top' ? 'active' : ''}" data-preset="top">Reja (yuqori)</button>
+        <button class="cam-btn ${state.camPreset === 'window' ? 'active' : ''}" data-preset="window">Manzara</button>
+        <button class="cam-btn ${state.camPreset === 'corner' ? 'active' : ''}" data-preset="corner">Burchak</button>
+      </div>
+    </div>
+    ${r.bookable ? `
+      <div class="price-bar">
+        <div>
+          <div class="price-main">$${r.price} <span style="font-size:12px;font-weight:500;color:var(--text-muted)">/ kecha</span></div>
+          <div class="price-sub">≈ ${formatUZS(r.price)}</div>
+        </div>
+      </div>
+      <button id="btn-open-booking" class="btn-primary">Xonani band qilish</button>
+    ` : `
+      <div class="price-bar">
+        <div class="price-sub">Barcha mehmonlar uchun ochiq zona</div>
+      </div>
+    `}
+    <button id="btn-room-to-floor" class="btn-ghost">← ${r.sampleFloor}-qavat kesimiga qaytish</button>
+  `;
+
+  document.getElementById('btn-toggle-lights').addEventListener('click', () => {
+    state.lightsOn = !state.lightsOn;
+    buildRoomInterior(state.selectedRoomId, state.lightsOn);
+    renderDetailPanel();
+  });
+  document.getElementById('btn-toggle-curtains').addEventListener('click', () => {
+    state.curtainsOpen = !state.curtainsOpen;
+    buildCurtainMesh(state.selectedRoomId, state.curtainsOpen ? 1 : 0);
+    renderDetailPanel();
+  });
+  elDetail.querySelectorAll('[data-preset]').forEach(btn => {
+    btn.addEventListener('click', () => applyRoomCamPreset(btn.dataset.preset));
+  });
+  const bBtn = document.getElementById('btn-open-booking');
+  if (bBtn) bBtn.addEventListener('click', () => openBookingModal(r));
+  document.getElementById('btn-room-to-floor').addEventListener('click', () => openFloorView(r.sampleFloor));
+}
+
+function applyRoomCamPreset(preset) {
+  state.camPreset = preset;
+  state.autoRotate = false;
+  syncDockButtons();
+  const r = ROOM_MAP[state.selectedRoomId];
+  const s = Math.max(r.dim.w, r.dim.d) * camScale();
+  if (preset === 'overview') setCamTarget(0.52, 0.50, s * 1.72, 0, 0.65, 0);
+  else if (preset === 'top') setCamTarget(0.0, 1.36, s * 1.78, 0, 0.2, 0);
+  else if (preset === 'window') setCamTarget(0.18, 0.24, s * 0.96, 0, 1.45, -1.6);
+  else setCamTarget(-0.78, 0.44, s * 1.58, 0, 0.75, 0);
+  renderDetailPanel();
+}
+
+function syncDockButtons() {
+  document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
+  document.getElementById('btn-autorotate').classList.toggle('active', state.autoRotate);
+}
+
+function setMode(mode) {
+  state.mode = mode;
+  state.hoveredHit = null;
+  elHoverTip.classList.remove('visible');
+
+  if (mode === 'tower') {
+    floors.forEach(fl => fl.targetOffsetY = 0);
+    setCamTarget(0.44, 0.28, 62 * camScale(), 0, 18.0, 0);
+    elFloorRail.classList.remove('hidden');
+    elBackPill.classList.remove('visible');
+    elHint.style.display = '';
+    elHint.textContent = 'Sichqoncha bilan aylantiring · Qavat ustiga bosib ichiga kiring';
+  } else if (mode === 'exploded') {
+    floors.forEach((fl, i) => fl.targetOffsetY = (i - 10) * 0.95 + 10);
+    setCamTarget(0.66, 0.22, 88 * camScale(), 0, 26.5, 0);
+    elFloorRail.classList.remove('hidden');
+    elBackPill.classList.add('visible');
+    elBackText.textContent = 'Binoni yig‘ish';
+    elHint.style.display = 'none';
+  } else if (mode === 'floor') {
+    openFloorView(state.selectedFloor);
+    return;
+  } else if (mode === 'room') {
+    openRoomView(state.selectedRoomId);
+    return;
+  }
+  syncDockButtons();
+  renderFloorRail();
+  renderDetailPanel();
+  renderCatalog();
+}
+
+function openFloorView(f) {
+  state.mode = 'floor';
+  state.selectedFloor = clamp(f, 1, TOTAL_FLOORS);
+  const fo = floors[state.selectedFloor - 1];
+  buildFloorCutaway(fo);
+  floors.forEach(fl => fl.targetOffsetY = 0);
+  state.autoRotate = false;
+  setCamTarget(0.46, 0.74, fo.w * 1.52 * camScale(), 0, fo.yBase + 0.9, 0);
+  elFloorRail.classList.remove('hidden');
+  elBackPill.classList.add('visible');
+  elBackText.textContent = 'Butun binoga qaytish';
+  elHint.style.display = 'none';
+  syncDockButtons();
+  renderFloorRail();
+  renderDetailPanel();
+  renderCatalog();
+}
+
+function openRoomView(roomId) {
+  state.mode = 'room';
+  state.selectedRoomId = roomId;
+  state.selectedFloor = ROOM_MAP[roomId].sampleFloor;
+  buildRoomInterior(roomId, state.lightsOn);
+  state.autoRotate = false;
+  state.camPreset = 'overview';
+  const r = ROOM_MAP[roomId];
+  const s = Math.max(r.dim.w, r.dim.d) * camScale();
+  setCamTarget(0.52, 0.50, s * 1.72, 0, 0.65, 0);
+  elFloorRail.classList.add('hidden');
+  elBackPill.classList.add('visible');
+  elBackText.textContent = 'Butun binoga qaytish';
+  elHint.style.display = 'none';
+  syncDockButtons();
+  renderDetailPanel();
+  renderCatalog();
+}
+
+function setTimeOfDay(tod) {
+  state.tod = tod;
+  document.body.className = `theme-${tod}`;
+  document.querySelectorAll('[data-tod]').forEach(b => b.classList.toggle('active', b.dataset.tod === tod));
+}
+
+/* Booking Modal */
+function openBookingModal(room) {
+  const today = new Date();
+  const ci = new Date(today.getTime() + 86400000 * 3).toISOString().slice(0, 10);
+  const co = new Date(today.getTime() + 86400000 * 5).toISOString().slice(0, 10);
+  document.getElementById('booking-title').textContent = room.uzName;
+
+  elBookingBody.innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="form-grid">
+        <div class="field full">
+          <label for="bk-name">F.I.Sh.</label>
+          <input id="bk-name" type="text" placeholder="Masalan: Azizbek Karimov" />
+        </div>
+        <div class="field">
+          <label for="bk-in">Kelish sanasi</label>
+          <input id="bk-in" type="date" value="${ci}" />
+        </div>
+        <div class="field">
+          <label for="bk-out">Ketish sanasi</label>
+          <input id="bk-out" type="date" value="${co}" />
+        </div>
+        <div class="field">
+          <label for="bk-guests">Mehmonlar soni</label>
+          <select id="bk-guests">
+            ${Array.from({ length: room.guests }, (_, i) => `<option value="${i+1}">${i+1} kishi</option>`).join('')}
+          </select>
+        </div>
+        <div class="field">
+          <label for="bk-phone">Telefon raqam</label>
+          <input id="bk-phone" type="tel" placeholder="+998 90 123 45 67" />
+        </div>
+      </div>
+      <label class="check-row">
+        <span>Nonushta (shved stoli) — +$28 / kecha</span>
+        <input id="bk-breakfast" type="checkbox" checked />
+      </label>
+      <label class="check-row">
+        <span>Aeroportdan VIP transfer — +$45</span>
+        <input id="bk-transfer" type="checkbox" />
+      </label>
+      <div id="bk-summary" class="summary-box"></div>
+      <button id="bk-submit" class="btn-primary">Band qilishni tasdiqlash</button>
+      <div style="font-size:11px;color:var(--text-dim);text-align:center">Bu namoyish (demo) band qilish oynasi — to‘lov yechilmaydi.</div>
+    </div>
+  `;
+
+  function updateSum() {
+    const d1 = new Date(document.getElementById('bk-in').value);
+    const d2 = new Date(document.getElementById('bk-out').value);
+    const nights = Math.max(1, Math.round((d2 - d1) / 86400000) || 1);
+    const br = document.getElementById('bk-breakfast').checked ? 28 * nights : 0;
+    const tr = document.getElementById('bk-transfer').checked ? 45 : 0;
+    const base = room.price * nights;
+    const total = base + br + tr;
+    document.getElementById('bk-summary').innerHTML = `
+      <div class="summary-row"><span>${room.uzName} × ${nights} kecha</span><span>$${base}</span></div>
+      ${br ? `<div class="summary-row"><span>Nonushta (${nights} kun)</span><span>$${br}</span></div>` : ''}
+      ${tr ? `<div class="summary-row"><span>Aeroport transfer</span><span>$${tr}</span></div>` : ''}
+      <div class="summary-row total"><span>Jami</span><span>$${total}</span></div>
+      <div class="summary-row" style="font-size:11px;color:var(--text-muted)"><span>Taqribiy so‘mda</span><span>${formatUZS(total)}</span></div>
+    `;
+    return { nights, total };
+  }
+  updateSum();
+  ['bk-in', 'bk-out', 'bk-breakfast', 'bk-transfer'].forEach(id => {
+    document.getElementById(id).addEventListener('change', updateSum);
+  });
+  document.getElementById('bk-submit').addEventListener('click', () => {
+    const name = document.getElementById('bk-name').value.trim() || 'Hurmatli mehmon';
+    const { nights, total } = updateSum();
+    const ref = 'HLT-TC-' + Math.floor(1000 + Math.random() * 9000);
+    elBookingBody.innerHTML = `
+      <div style="text-align:center;display:flex;flex-direction:column;gap:10px;padding:10px 0">
+        <div class="confirm-badge">✓</div>
+        <h4 style="font-family:var(--font-serif);font-size:20px">Band qilish tasdiqlandi</h4>
+        <p style="font-size:13px;color:var(--text-muted)">${name}, <strong>${room.uzName}</strong> (${nights} kecha) siz uchun vaqtincha band qilindi.</p>
+        <div class="summary-box" style="text-align:left">
+          <div class="summary-row"><span>Buyurtma raqami</span><strong>${ref}</strong></div>
+          <div class="summary-row"><span>Umumiy summa</span><strong>$${total}</strong></div>
+          <div class="summary-row"><span>Manzil</span><span>Hilton Tashkent City</span></div>
+        </div>
+        <button id="bk-done" class="btn-primary" style="margin-top:6px">3D ko‘rishga qaytish</button>
+      </div>`;
+    document.getElementById('bk-done').addEventListener('click', () => elModal.classList.remove('open'));
+  });
+  elModal.classList.add('open');
+}
+
+/* Wire Static Controls */
+document.querySelectorAll('[data-tod]').forEach(b => b.addEventListener('click', () => setTimeOfDay(b.dataset.tod)));
+document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+document.querySelectorAll('[data-filter]').forEach(b => b.addEventListener('click', () => {
+  state.filter = b.dataset.filter;
+  document.querySelectorAll('[data-filter]').forEach(x => x.classList.toggle('active', x === b));
+  renderCatalog();
+}));
+document.getElementById('btn-autorotate').addEventListener('click', () => {
+  state.autoRotate = !state.autoRotate;
+  syncDockButtons();
+});
+document.getElementById('btn-reset-cam').addEventListener('click', () => {
+  if (state.mode === 'room') applyRoomCamPreset('overview');
+  else if (state.mode === 'floor') openFloorView(state.selectedFloor);
+  else if (state.mode === 'exploded') setCamTarget(0.66, 0.22, 88 * camScale(), 0, 26.5, 0);
+  else setCamTarget(0.44, 0.28, 62 * camScale(), 0, 18.0, 0);
+});
+document.getElementById('btn-toggle-sidebar').addEventListener('click', () => elSidebar.classList.toggle('collapsed'));
+document.getElementById('btn-close-sidebar').addEventListener('click', () => elSidebar.classList.add('collapsed'));
+document.getElementById('btn-back-tower').addEventListener('click', () => setMode('tower'));
+document.getElementById('btn-close-modal').addEventListener('click', () => elModal.classList.remove('open'));
+elModal.addEventListener('click', e => { if (e.target === elModal) elModal.classList.remove('open'); });
+
+/* Initial mobile sidebar state */
+if (window.innerWidth <= 860) elSidebar.classList.add('collapsed');
+
+renderCatalog();
+renderFloorRail();
+
+/* ==========================================================================
+   12. POINTER ORBIT, ZOOM, PAN & 3D RAYCAST PICKING
+   ========================================================================== */
+const pointers = new Map();
+let downPos = null, lastPinchDist = null, lastVP = mat4.identity(), lastInvVP = mat4.identity();
+
+function computePickRay(clientX, clientY) {
+  const rect = canvas.getBoundingClientRect();
+  const nx = ((clientX - rect.left) / rect.width) * 2 - 1;
+  const ny = -(((clientY - rect.top) / rect.height) * 2 - 1);
+  const inv = lastInvVP;
+  if (!inv) return null;
+  function unproj(z) {
+    const x = inv[0]*nx + inv[4]*ny + inv[8]*z + inv[12];
+    const y = inv[1]*nx + inv[5]*ny + inv[9]*z + inv[13];
+    const zz = inv[2]*nx + inv[6]*ny + inv[10]*z + inv[14];
+    const w = inv[3]*nx + inv[7]*ny + inv[11]*z + inv[15];
+    return [x/w, y/w, zz/w];
+  }
+  const p0 = unproj(-1), p1 = unproj(1);
+  let dx = p1[0]-p0[0], dy = p1[1]-p0[1], dz = p1[2]-p0[2];
+  const l = Math.hypot(dx, dy, dz) || 1;
+  return { ro: p0, rd: [dx/l, dy/l, dz/l] };
+}
+
+function pickAt(clientX, clientY) {
+  if (state.mode === 'room') return null;
+  const ray = computePickRay(clientX, clientY);
+  if (!ray) return null;
+  let best = null, bestT = Infinity;
+
+  if (state.mode === 'tower' || state.mode === 'exploded') {
+    for (const fl of floors) {
+      const y0 = fl.yBase + fl.offsetY;
+      const y1 = y0 + fl.h + (fl.floor === 21 ? 4.8 : 0);
+      const min = [-fl.w/2, y0, -fl.d/2];
+      const max = [fl.w/2, y1, fl.d/2];
+      const t = rayAABB(ray.ro, ray.rd, min, max);
+      if (t !== null && t < bestT) {
+        bestT = t;
+        best = { type: 'floor', floor: fl.floor, min, max, title: `${fl.floor}-qavat`, sub: `${fl.info.label} · Kesimni ochish` };
+      }
+    }
+  } else if (state.mode === 'floor') {
+    const fo = floors[state.selectedFloor - 1];
+    if (!fo || !fo.cutRooms) return null;
+    for (const rm of fo.cutRooms) {
+      const min = [rm.min[0], fo.yBase + rm.min[1], rm.min[2]];
+      const max = [rm.max[0], fo.yBase + rm.max[1], rm.max[2]];
+      const t = rayAABB(ray.ro, ray.rd, min, max);
+      if (t !== null && t < bestT) {
+        bestT = t;
+        const r = ROOM_MAP[rm.roomId];
+        best = { type: 'room', roomId: rm.roomId, min, max, title: r.uzName, sub: r.bookable ? `$${r.price}/kecha · Xonaga kirish` : 'Ichki 3D ko‘rinish' };
+      }
+    }
+  }
+  return best;
+}
+
+canvas.addEventListener('pointerdown', e => {
+  canvas.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pointers.size === 1) downPos = { x: e.clientX, y: e.clientY, moved: 0 };
+  if (pointers.size === 2) {
+    const pts = [...pointers.values()];
+    lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+  }
+});
+
+canvas.addEventListener('pointermove', e => {
+  if (pointers.has(e.pointerId)) {
+    const prev = pointers.get(e.pointerId);
+    const dx = e.clientX - prev.x, dy = e.clientY - prev.y;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (downPos) downPos.moved += Math.hypot(dx, dy);
+
+    if (pointers.size === 2) {
+      const pts = [...pointers.values()];
+      const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      if (lastPinchDist) {
+        const minD = state.mode === 'room' ? 6.5 : 14;
+        const maxD = state.mode === 'room' ? 32 : 115;
+        cam.tdist = clamp(cam.tdist * (lastPinchDist / dist), minD, maxD);
+      }
+      lastPinchDist = dist;
+    } else if (e.buttons === 2 || e.shiftKey) {
+      const panSpeed = cam.dist * 0.0014;
+      const sx = Math.cos(cam.yaw), sz = -Math.sin(cam.yaw);
+      cam.tcx -= dx * panSpeed * sx;
+      cam.tcz -= dx * panSpeed * sz;
+      cam.tcy = clamp(cam.tcy + dy * panSpeed, 0.2, 42);
+    } else {
+      state.autoRotate = false;
+      syncDockButtons();
+      cam.tyaw -= dx * 0.0068;
+      const minP = state.mode === 'room' ? 0.08 : 0.05;
+      cam.tpitch = clamp(cam.tpitch + dy * 0.006, minP, 1.44);
+    }
+    elHoverTip.classList.remove('visible');
+    return;
+  }
+
+  // Hover picking (desktop pointer)
+  const hit = pickAt(e.clientX, e.clientY);
+  state.hoveredHit = hit;
+  if (hit) {
+    canvas.style.cursor = 'pointer';
+    elHoverTip.innerHTML = `<strong>${hit.title}</strong><span>${hit.sub}</span>`;
+    elHoverTip.style.left = `${e.clientX}px`;
+    elHoverTip.style.top = `${e.clientY}px`;
+    elHoverTip.classList.add('visible');
+  } else {
+    canvas.style.cursor = 'grab';
+    elHoverTip.classList.remove('visible');
+  }
+});
+
+canvas.addEventListener('pointerup', e => {
+  pointers.delete(e.pointerId);
+  if (pointers.size < 2) lastPinchDist = null;
+  if (downPos && downPos.moved < 8 && pointers.size === 0) {
+    const hit = pickAt(e.clientX, e.clientY);
+    if (hit) {
+      if (hit.type === 'floor') openFloorView(hit.floor);
+      else if (hit.type === 'room') openRoomView(hit.roomId);
+    }
+  }
+  if (pointers.size === 0) downPos = null;
+});
+canvas.addEventListener('pointercancel', e => { pointers.delete(e.pointerId); lastPinchDist = null; });
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  const minD = state.mode === 'room' ? 6.5 : 14;
+  const maxD = state.mode === 'room' ? 32 : 115;
+  const factor = e.deltaY > 0 ? 1.09 : 0.91;
+  cam.tdist = clamp(cam.tdist * factor, minD, maxD);
+}, { passive: false });
+
+canvas.addEventListener('dblclick', () => {
+  document.getElementById('btn-reset-cam').click();
+});
+
+/* ==========================================================================
+   13. RENDER LOOP
+   ========================================================================== */
+const modelMat = mat4.identity();
+const tmpMat = mat4.create();
+
+function resize() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.max(1, Math.floor(window.innerWidth * dpr));
+  const h = Math.max(1, Math.floor(window.innerHeight * dpr));
+  if (canvas.width !== w || canvas.height !== h) {
+    canvas.width = w; canvas.height = h;
+  }
+  gl.viewport(0, 0, canvas.width, canvas.height);
+}
+window.addEventListener('resize', resize);
+resize();
+
+function drawBatch(list, vp, eye, timeSec, modelM) {
+  gl.uniformMatrix4fv(MAIN.u.uModel, false, modelM);
+  for (const g of list) {
+    const m = g.mat;
+    if (m.doubleSided) gl.disable(gl.CULL_FACE); else gl.enable(gl.CULL_FACE);
+
+    gl.uniform3fv(MAIN.u.uColor, m.color);
+    gl.uniform1f(MAIN.u.uOpacity, m.opacity);
+    gl.uniform1f(MAIN.u.uRough, m.rough);
+    gl.uniform1f(MAIN.u.uMetal, m.metal);
+    // Modulate interior glowing materials when lights are off in Room mode
+    let em = m.emissive;
+    if (state.mode === 'room' && !state.lightsOn && (m === MAT.lampGlow || m === MAT.ledStrip || m === MAT.goldGlow || m === MAT.mirrorGlow)) em = 0;
+    gl.uniform1f(MAIN.u.uEmissive, em);
+    gl.uniform3fv(MAIN.u.uEmissiveCol, m.emissiveCol);
+    gl.uniform1f(MAIN.u.uWater, m.water ? 1 : 0);
+
+    if (m.tex) {
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, m.tex);
+      gl.uniform1i(MAIN.u.uTex, 0); gl.uniform1f(MAIN.u.uUseTex, 1);
+    } else gl.uniform1f(MAIN.u.uUseTex, 0);
+
+    if (m.emissiveTex) {
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, m.emissiveTex);
+      gl.uniform1i(MAIN.u.uEmissiveTex, 1); gl.uniform1f(MAIN.u.uUseEmissiveTex, 1);
+    } else gl.uniform1f(MAIN.u.uUseEmissiveTex, 0);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, g.posBuf);
+    gl.enableVertexAttribArray(MAIN.a.aPos);
+    gl.vertexAttribPointer(MAIN.a.aPos, 3, gl.FLOAT, false, 0, 0);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, g.normBuf);
+    gl.enableVertexAttribArray(MAIN.a.aNorm);
+    gl.vertexAttribPointer(MAIN.a.aNorm, 3, gl.FLOAT, false, 0, 0);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, g.uvBuf);
+    gl.enableVertexAttribArray(MAIN.a.aUv);
+    gl.vertexAttribPointer(MAIN.a.aUv, 2, gl.FLOAT, false, 0, 0);
+
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, g.idxBuf);
+    gl.drawElements(gl.TRIANGLES, g.count, gl.UNSIGNED_SHORT, 0);
+  }
+}
+
+function drawHighlightBox(min, max, vp, col = [0.92, 0.78, 0.45]) {
+  const [x0,y0,z0] = min, [x1,y1,z1] = max;
+  const verts = new Float32Array([
+    x0,y0,z0, x1,y0,z0, x1,y0,z0, x1,y0,z1, x1,y0,z1, x0,y0,z1, x0,y0,z1, x0,y0,z0,
+    x0,y1,z0, x1,y1,z0, x1,y1,z0, x1,y1,z1, x1,y1,z1, x0,y1,z1, x0,y1,z1, x0,y1,z0,
+    x0,y0,z0, x0,y1,z0, x1,y0,z0, x1,y1,z0, x1,y0,z1, x1,y1,z1, x0,y0,z1, x0,y1,z1
+  ]);
+  gl.useProgram(lineProg);
+  gl.uniformMatrix4fv(LINE.u.uVP, false, vp);
+  gl.uniform3fv(LINE.u.uColor, col);
+  gl.uniform1f(LINE.u.uAlpha, 0.92);
+  gl.bindBuffer(gl.ARRAY_BUFFER, lineBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, verts, gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(LINE.a.aPos);
+  gl.vertexAttribPointer(LINE.a.aPos, 3, gl.FLOAT, false, 0, 0);
+  gl.drawArrays(gl.LINES, 0, 24);
+}
+
+let lastT = performance.now();
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.05, (now - lastT) / 1000);
+  lastT = now;
+  const tSec = now * 0.001;
+
+  if (state.autoRotate && (state.mode === 'tower' || state.mode === 'exploded')) {
+    cam.tyaw += dt * 0.14;
+  }
+
+  // Smooth spring damping
+  const k = 1 - Math.exp(-dt * 6.5);
+  cam.yaw = lerp(cam.yaw, cam.tyaw, k);
+  cam.pitch = lerp(cam.pitch, cam.tpitch, k);
+  cam.dist = lerp(cam.dist, cam.tdist, k);
+  cam.cx = lerp(cam.cx, cam.tcx, k);
+  cam.cy = lerp(cam.cy, cam.tcy, k);
+  cam.cz = lerp(cam.cz, cam.tcz, k);
+
+  // Smooth TOD interpolation
+  const tgt = TOD_PRESETS[state.tod];
+  const kt = 1 - Math.exp(-dt * 4.2);
+  env.skyTop = mix3(env.skyTop, tgt.skyTop, kt);
+  env.skyMid = mix3(env.skyMid, tgt.skyMid, kt);
+  env.skyBot = mix3(env.skyBot, tgt.skyBot, kt);
+  env.sunDir = mix3(env.sunDir, tgt.sunDir, kt);
+  env.sunCol = mix3(env.sunCol, tgt.sunCol, kt);
+  env.skyAmb = mix3(env.skyAmb, tgt.skyAmb, kt);
+  env.gndAmb = mix3(env.gndAmb, tgt.gndAmb, kt);
+  env.fogCol = mix3(env.fogCol, tgt.fogCol, kt);
+  env.fogDens = lerp(env.fogDens, tgt.fogDens, kt);
+  env.night = lerp(env.night, tgt.night, kt);
+
+  // Animate floor explosion offsets
+  for (const fl of floors) {
+    fl.offsetY = lerp(fl.offsetY, fl.targetOffsetY, 1 - Math.exp(-dt * 5.8));
+  }
+
+  const eye = getEyePos();
+  const aspect = canvas.width / Math.max(1, canvas.height);
+  const proj = mat4.perspective(0.76, aspect, 0.35, 320);
+  const view = mat4.lookAt(eye, [cam.cx, cam.cy, cam.cz], [0, 1, 0]);
+  const vp = mat4.multiply(proj, view);
+  lastVP = vp;
+  lastInvVP = mat4.invert(vp);
+
+  gl.clearColor(env.fogCol[0], env.fogCol[1], env.fogCol[2], 1);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+  /* Pass 1: Sky dome */
+  gl.disable(gl.DEPTH_TEST);
+  gl.depthMask(false);
+  gl.disable(gl.BLEND);
+  gl.disable(gl.CULL_FACE);
+  gl.useProgram(skyProg);
+  gl.uniformMatrix4fv(SKY.u.uInvVP, false, lastInvVP);
+  gl.uniform3fv(SKY.u.uSkyTop, env.skyTop);
+  gl.uniform3fv(SKY.u.uSkyMid, env.skyMid);
+  gl.uniform3fv(SKY.u.uSkyBot, env.skyBot);
+  gl.uniform3fv(SKY.u.uSunDir, env.sunDir);
+  gl.uniform3fv(SKY.u.uSunCol, env.sunCol);
+  gl.uniform1f(SKY.u.uNight, env.night);
+  gl.uniform1f(SKY.u.uTime, tSec);
+  gl.bindBuffer(gl.ARRAY_BUFFER, skyQuadBuf);
+  gl.enableVertexAttribArray(SKY.a.aPos);
+  gl.vertexAttribPointer(SKY.a.aPos, 2, gl.FLOAT, false, 0, 0);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+  /* Setup Main Shader */
+  gl.enable(gl.DEPTH_TEST);
+  gl.depthMask(true);
+  gl.useProgram(mainProg);
+  gl.uniformMatrix4fv(MAIN.u.uVP, false, vp);
+  gl.uniform3fv(MAIN.u.uCamPos, eye);
+  gl.uniform3fv(MAIN.u.uSunDir, env.sunDir);
+  gl.uniform3fv(MAIN.u.uSunCol, env.sunCol);
+  gl.uniform3fv(MAIN.u.uSkyAmbient, env.skyAmb);
+  gl.uniform3fv(MAIN.u.uGroundAmbient, env.gndAmb);
+  gl.uniform3fv(MAIN.u.uFogCol, env.fogCol);
+  gl.uniform1f(MAIN.u.uFogDensity, state.mode === 'room' ? env.fogDens * 0.65 : env.fogDens);
+  gl.uniform1f(MAIN.u.uNight, env.night);
+  gl.uniform1f(MAIN.u.uTime, tSec);
+
+  // Dynamic point lights
+  let plPos = new Float32Array(12), plCol = new Float32Array(12), plRad = new Float32Array(4);
+  if (state.mode === 'room' && state.lightsOn) {
+    plPos.set([ -2.6, 2.5, -1.0,  2.6, 2.5, -1.0,  0.0, 2.9, 1.5,  3.2, 2.0, 2.4 ]);
+    plCol.set([ 1.0,0.82,0.56,  1.0,0.82,0.56,  0.96,0.88,0.74,  0.75,0.92,1.0 ]);
+    plRad.set([ 9.5, 9.5, 11.0, state.selectedRoomId === 'skybar' ? 10.0 : 0.0 ]);
+  } else if (state.mode !== 'room' && env.night > 0.15) {
+    plPos.set([ 0, 2.8, 12.5,  0, 39.0, 0.5,  0, 1.5, 14.0,  0, 0, 0 ]);
+    const glow = env.night;
+    plCol.set([ 1.0*glow,0.78*glow,0.45*glow,  1.0*glow,0.82*glow,0.55*glow,  0.3*glow,0.85*glow,1.0*glow,  0,0,0 ]);
+    plRad.set([ 16.0, 14.0, 11.0, 0 ]);
+  }
+  gl.uniform3fv(MAIN.u.uPLPos, plPos);
+  gl.uniform3fv(MAIN.u.uPLCol, plCol);
+  gl.uniform1fv(MAIN.u.uPLRad, plRad);
+
+  /* Pass 2: Opaque */
+  if (state.mode === 'room') {
+    mat4.identity(modelMat);
+    if (roomCityMesh) drawBatch(roomCityMesh.opaque, vp, eye, tSec, modelMat);
+    if (roomMesh) drawBatch(roomMesh.opaque, vp, eye, tSec, modelMat);
+  } else {
+    mat4.identity(modelMat);
+    drawBatch(sceneEnv.opaque, vp, eye, tSec, modelMat);
+    const maxFloor = state.mode === 'floor' ? state.selectedFloor : TOTAL_FLOORS;
+    for (let i = 0; i < maxFloor; i++) {
+      const fl = floors[i];
+      mat4.translate(0, fl.yBase + fl.offsetY, 0, tmpMat);
+      if (state.mode === 'floor' && fl.floor === state.selectedFloor && fl.cutMesh) {
+        drawBatch(fl.cutMesh.opaque, vp, eye, tSec, tmpMat);
+      } else {
+        drawBatch(fl.extMesh.opaque, vp, eye, tSec, tmpMat);
+      }
+    }
+  }
+
+  /* Pass 3: Translucent (glass, curtains, water) */
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  gl.depthMask(false);
+
+  if (state.mode === 'room') {
+    mat4.identity(modelMat);
+    if (roomMesh) drawBatch(roomMesh.trans, vp, eye, tSec, modelMat);
+    if (roomCurtainMesh) drawBatch(roomCurtainMesh.trans, vp, eye, tSec, modelMat);
+  } else {
+    mat4.identity(modelMat);
+    drawBatch(sceneEnv.trans, vp, eye, tSec, modelMat);
+    const maxFloor = state.mode === 'floor' ? state.selectedFloor : TOTAL_FLOORS;
+    for (let i = 0; i < maxFloor; i++) {
+      const fl = floors[i];
+      mat4.translate(0, fl.yBase + fl.offsetY, 0, tmpMat);
+      if (state.mode === 'floor' && fl.floor === state.selectedFloor && fl.cutMesh) {
+        drawBatch(fl.cutMesh.trans, vp, eye, tSec, tmpMat);
+      } else {
+        drawBatch(fl.extMesh.trans, vp, eye, tSec, tmpMat);
+      }
+    }
+  }
+
+  /* Pass 4: Hover highlight wireframe */
+  if (state.hoveredHit) {
+    drawHighlightBox(state.hoveredHit.min, state.hoveredHit.max, vp);
+  }
+
+  gl.depthMask(true);
+  gl.disable(gl.BLEND);
+}
+
+requestAnimationFrame(frame);
+
+/* Subtle safe read-only handle for testing */
+window.__hilton3d = {
+  setMode, openFloorView, openRoomView, setTimeOfDay,
+  getState: () => ({ ...state })
+};
+
+})();
+</script>
+</body>
+</html>
